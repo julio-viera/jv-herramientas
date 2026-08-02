@@ -37,41 +37,41 @@
 }
 
 :root[data-theme="oscuro"] {
-	--j-v-bg-1: #ececec;
-	--j-v-panel: #dfe2ee;
-	--j-v-panel-2: #ededf0;
-	--j-v-borde: #676767;
-	--j-v-borde-2: #8d9e55;
-	--j-v-borde-soft: #aeaeae;
-	--j-v-fn: #000;
-	--j-v-fn-dim: #3044af;
-	--j-v-resaltado: #5eead4;
-	--j-v-resaltado-2: #a78bfa;
-	--j-v-resaltado-3: #38bdf8;
-	--j-v-clave: #3044af;
-	--j-v-str: #000;
-	--j-v-num: #1e542e;
-	--j-v-bool: #713e96;
-	--j-v-null: #8e1a1a;
-	--j-v-lineas: #d16161ab;
-	--j-v-linea-etiqueta: #a525b8;
-	--j-v-linea-etiqueta-bg: #bad8d4;
-	--j-v-no-valido: #f27878;
-	--j-v-fuente-1: 'Segoe UI', Inter, system-ui, -apple-system, sans-serif;
-	--j-v-fuente-2: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-	--j-v-btn-intercambiar-bg: #d8ddf6;
-	--j-v-btn-intercambiar-bg2: #e1e4f6;
-	--j-v-cabecera-1: #e4e5e8;
-	--j-v-cabecera-2: #f3f6ff;
-	--j-v-btn-bg-1: #dbdcdf;
-	--j-v-btn-bg-2: #cfd4e5;
-	--j-v-btn-br-1: #676767;
-	--j-v-btn-br-2: #8a8686;
-	--j-v-led-verde: #abffc4;
-	--j-v-led-verde-2: #38ac5b;
-	--j-v-zoom-bg-1: #d0d4e3;
-	--j-v-zoom-bg-2: #d0d4e3;
-	--j-v-zoom-bg-3: #bfc7e4;
+    --j-v-bg-1: #1e1e2f;
+    --j-v-panel: #2c2f3b;
+    --j-v-panel-2: #3a3f4d;
+    --j-v-borde: #555;
+    --j-v-borde-2: #6a8e4e;
+    --j-v-borde-soft: #777;
+    --j-v-fn: #f0f0f0;
+    --j-v-fn-dim: #bbb;
+    --j-v-resaltado: #5eead4;
+    --j-v-resaltado-2: #a78bfa;
+    --j-v-resaltado-3: #38bdf8;
+    --j-v-clave: #c5bfff;
+    --j-v-str: #ffcf70;
+    --j-v-num: #9ef5a0;
+    --j-v-bool: #a06ef8;
+    --j-v-null: #f55a5a;
+    --j-v-lineas: #ffffff55;
+    --j-v-linea-etiqueta: #d1a5ff;
+    --j-v-linea-etiqueta-bg: #303044;
+    --j-v-no-valido: #ff8a8a;
+    --j-v-fuente-1: 'Segoe UI', Inter, system-ui, -apple-system, sans-serif;
+    --j-v-fuente-2: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --j-v-btn-intercambiar-bg: #4a4e5e;
+    --j-v-btn-intercambiar-bg2: #5b5f6e;
+    --j-v-cabecera-1: #2c2f3b;
+    --j-v-cabecera-2: #3a3f4d;
+    --j-v-btn-bg-1: #444;
+    --j-v-btn-bg-2: #555;
+    --j-v-btn-br-1: #777;
+    --j-v-btn-br-2: #888;
+    --j-v-led-verde: #4b8b4b;
+    --j-v-led-verde-2: #2a5d2a;
+    --j-v-zoom-bg-1: #2d2d3d;
+    --j-v-zoom-bg-2: #3d3d4d;
+    --j-v-zoom-bg-3: #4e4e5e;
 }
 
 ui-visor-json {
