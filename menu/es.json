@@ -19,6 +19,11 @@
 					"id": "json-parseo",
 					"nombre": "Parsear JSON",
 					"accion": "#json-parseo"
+				},
+				{
+					"id": "json-visor",
+					"nombre": "Visor JSON",
+					"accion": "#json-visor"
 				}
 			]
 		},

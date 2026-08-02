@@ -1,0 +1,31 @@
+<div class="flex-v mr-1-cent w-max-60em">
+	<h1 class="ui-titulo">Visor JSON</h1>
+
+	<div class="descripcion">
+		Parse and represent a JSON as a Tree of nodes or as a Graph of nodes.
+	</div>
+</div>
+
+<div class="panel">
+	<ui-area-texto style="height: 500px; width: 100%;" modulo-elemento="json-entrada"
+		btn_maximizar="true"
+		btn_copiar="true"
+		btn_pegar="true"
+		btn_limpiar="true"
+		btn_descargar="true"
+		archivo_descargar="archivo"
+		usar_cambiar_tamanio_texto="false"
+		usar_caja_busqueda="false"
+
+		area_titulo="JSON"
+		area_descripcion=""
+		usar_mensajes="true"
+		mostrar_estadisticas="false"
+	></ui-area-texto>
+
+	<button modulo-elemento="json-entrada-btn-procesar" class="btn">Process</button>
+</div>
+
+<div class="panel">
+	<ui-visor-json modulo-elemento="visor-json" style="height: 900px; width: 100%;"></ui-visor-json>
+</div>
