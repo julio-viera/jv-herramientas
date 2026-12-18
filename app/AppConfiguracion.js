@@ -63,14 +63,13 @@ export class AppConfiguracion extends BaseUI {
 		this.contenedor_ui.appendChild(this.crear('h1', {class: 'ui-titulo'}, this._('Configuración')))
 
 
-		this.ui_idioma = this.crear('select', { class: 'control' })
-		this.ui_idioma.value = this.almacenaje.obtener('ui-idioma') ?? ''
+		this.ui_idioma = this.crear('select', { class: 'control', id: 'config-ui-idioma' })
 		this.ui_idioma.onchange = (e) => {
 			this.almacenaje.guardar('ui-idioma', this.ui_idioma.value)
 			location.reload()
 		}
 
-		this.ui_idioma_label = this.crear('label', {}, this._('Idioma'))
+		this.ui_idioma_label = this.crear('label', { for: 'config-ui-idioma' }, this._('Idioma'))
 		let item = this.crear('div', {class: 'config-item'}, [
 			this.ui_idioma_label,
 			this.ui_idioma
@@ -80,25 +79,24 @@ export class AppConfiguracion extends BaseUI {
 		if(this._configuracion.app && this._configuracion.app.idiomas){
 			for(const codigo in this._configuracion.app.idiomas){
 				const nombre = this._configuracion.app.idiomas[codigo]
-				var opt = document.createElement("option")
+				const opt = document.createElement("option")
 				opt.value = codigo
 				opt.text = this._(nombre)
 				if(codigo == this._configuracion.ui.idioma) opt.selected = true
-				this.ui_idioma.add(opt, 0)
+				this.ui_idioma.add(opt)
 			}
 		}
 
 		this.contenedor_ui.appendChild(item)
 
 
-		this.ui_tema = this.crear('select', { class: 'control' })
-		this.ui_tema.value = this.almacenaje.obtener('ui-tema') ?? ''
+		this.ui_tema = this.crear('select', { class: 'control', id: 'config-ui-tema' })
 		this.ui_tema.onchange = (e) => {
 			this.almacenaje.guardar('ui-tema', this.ui_tema.value)
 			document.documentElement.setAttribute('data-theme', this.ui_tema.value)
 		}
 
-		this.ui_tema_label = this.crear('label', {}, this._('Tema'))
+		this.ui_tema_label = this.crear('label', { for: 'config-ui-tema' }, this._('Tema'))
 		item = this.crear('div', {class: 'config-item'}, [
 			this.ui_tema_label,
 			this.ui_tema
@@ -107,26 +105,27 @@ export class AppConfiguracion extends BaseUI {
 		if(this._configuracion.app && this._configuracion.app.temas){
 			for(const codigo in this._configuracion.app.temas){
 				const nombre = this._configuracion.app.temas[codigo]
-				var opt = document.createElement("option")
+				const opt = document.createElement("option")
 				opt.value = codigo
 				opt.text = this._(nombre)
 				if(codigo == this.tema_asignado) opt.selected = true
-				this.ui_tema.add(opt, 0)
+				this.ui_tema.add(opt)
 			}
 		}
+		if (this.tema_asignado) this.ui_tema.value = this.tema_asignado
 
 
 		this.contenedor_ui.appendChild(item)
 
 
-		this.ui_escala = this.crear('input', { class: 'control config-escala-ui', type: 'range', min: '0.7', max: '2.0', step: '0.05', value: '1.0'})
-		this.ui_escala.value = this.almacenaje.obtener('ui-escala') ?? 1.0
+		this.ui_escala = this.crear('input', { class: 'control config-escala-ui', id: 'config-ui-escala', type: 'range', min: '0.7', max: '2.0', step: '0.05', value: '1.0'})
+		this.ui_escala.value = this.almacenaje.obtener('ui-escala') ?? this._configuracion.ui.escala ?? 1.0
 		this.ui_escala.onchange = (e) => {
 			this.almacenaje.guardar('ui-escala', this.ui_escala.value)
 			document.documentElement.style.fontSize = Math.ceil(14.0 * parseFloat(this.ui_escala.value)) + 'px'
 		}
 
-		this.ui_escala_label = this.crear('label', {}, this._('Escala de la interfaz'))
+		this.ui_escala_label = this.crear('label', { for: 'config-ui-escala' }, this._('Escala de la interfaz'))
 		item = this.crear('div', {class: 'config-item'}, [
 			this.ui_escala_label,
 			this.ui_escala
@@ -137,15 +136,14 @@ export class AppConfiguracion extends BaseUI {
 
 
 
-		this.ui_distribucion = this.crear('select', { class: 'control' })
-		this.ui_distribucion.value = this.almacenaje.obtener('ui-distribucion') ?? ''
+		this.ui_distribucion = this.crear('select', { class: 'control', id: 'config-ui-distribucion' })
 		this.ui_distribucion.onchange = (e) => {
 			this.almacenaje.guardar('ui-distribucion', this.ui_distribucion.value)
 			document.getElementsByTagName('main')[0].setAttribute('data-distribucion', this.ui_distribucion.value)
 		}
 
 
-		this.ui_distribucion_label = this.crear('label', {}, this._('Posición de la barra'))
+		this.ui_distribucion_label = this.crear('label', { for: 'config-ui-distribucion' }, this._('Posición de la barra'))
 		item = this.crear('div', {class: 'config-item'}, [
 			this.ui_distribucion_label,
 			this.ui_distribucion
@@ -155,11 +153,11 @@ export class AppConfiguracion extends BaseUI {
 		if(this._configuracion.app && this._configuracion.app.interfaz){
 			for(const codigo in this._configuracion.app.interfaz){
 				const nombre = this._configuracion.app.interfaz[codigo]
-				var opt = document.createElement("option")
+				const opt = document.createElement("option")
 				opt.value = codigo
 				opt.text = this._(nombre)
 				if(codigo == this._configuracion.ui.distribucion) opt.selected = true
-				this.ui_distribucion.add(opt, 0)
+				this.ui_distribucion.add(opt)
 			}
 		}
 
@@ -246,6 +244,7 @@ export class AppConfiguracion extends BaseUI {
 						}
 					});
 
+					document.documentElement.lang = idioma
 					document.documentElement.style.fontSize = Math.ceil(14.0 * this._configuracion.ui.escala) + "px"
 					document.documentElement.setAttribute('data-theme', this.tema_asignado)
 					document.getElementsByTagName('main')[0].setAttribute('data-distribucion', this._configuracion.ui.distribucion)

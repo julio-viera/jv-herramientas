@@ -3,13 +3,17 @@
 	<h1 class="ui-titulo">JSON Parser</h1>
 
 	<div class="descripcion">
-		Parse a JSON string and formats it to make it easier to read.
+		Validates, diagnoses exact line and column errors, and formats a JSON string to make it easier to read.
 	</div>
 </div>
 
 <div class="flex-v mr-1-cent w-max-60em">
 
     <div class="panel">
+		<div class="flex-h mr-05">
+			<button type="button" modulo-elemento="btn-ejemplo-error" class="btn">Sample with error</button>
+			<button type="button" modulo-elemento="btn-formatear" class="btn">Format input</button>
+		</div>
 		<ui-area-texto style="height: 500px; width: 100%;" modulo-elemento="entrada"
 			btn_maximizar="true"
 			btn_copiar="true"
@@ -37,6 +41,10 @@
 			<div class="mr-1-0"><b>Indent with tabs:</b></div>
 			<input type="checkbox" modulo-elemento="salida-indentacion-tabuladores" />
 		</div>
+    </div>
+
+    <div class="panel">
+		<ui-diagnostico-json modulo-elemento="diagnostico"></ui-diagnostico-json>
     </div>
 
     <div class="panel">

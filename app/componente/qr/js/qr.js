@@ -21,8 +21,8 @@ export class QR extends Componente {
 		if(this.props.usar_color_claro == undefined) this.props.usar_color_claro = true
 		if(this.props.usar_color_oscuro == undefined) this.props.usar_color_oscuro = true
 
-		this.btn_copiar_base64 = this.crear("div", { class: "btn" }, this._('Copiar como Base64'))
-		this.btn_copiar_data = this.crear("div", { class: "btn" }, this._('Copiar Datos'))
+		this.btn_copiar_base64 = this.crear("button", { type: "button", class: "btn" }, this._('Copiar como Base64'))
+		this.btn_copiar_data = this.crear("button", { type: "button", class: "btn" }, this._('Copiar Datos'))
 		this.btn_descargar = this.crear("a", { class: "btn" }, this._('Descargar'))
 		this.cambiar_tamanio = this.crear("input", { type: "range", min: 50, max: 1000, step: 10, class: 'control' })
 		this.color_oscuro = this.crear("input", { type: "color", value: '#000000', class: 'control' })
@@ -36,7 +36,21 @@ export class QR extends Componente {
 
 		this._abierto = false
 		this._config = {}
+		this._blob_url = null
 		this.append(this.cabecera, this.contenido, this.pie)
+
+		// modifique la libreria para que envie el evento en el contenedor
+		this.qr_cont.addEventListener('QRCodeGenerado', () => {
+			const b64 = this.obtenerImagenBase64()
+			if (!b64) return
+			const data = this.util.blobDeBase64(b64, 'image/png')
+			if (!data) return
+			if (this._blob_url) URL.revokeObjectURL(this._blob_url)
+			const blob = new Blob([data], { type: 'image/png' })
+			this._blob_url = URL.createObjectURL(blob)
+			this.btn_descargar.setAttribute('href', this._blob_url)
+			this.btn_descargar.setAttribute('download', 'qr.png')
+		})
 
 		this.qr_cont.onclick = this.abrir
 		this.cambiar_tamanio.addEventListener('change', (e) => {
@@ -66,6 +80,10 @@ export class QR extends Componente {
 	}
 
 	disconnectedCallback() {
+		if (this._blob_url) {
+			URL.revokeObjectURL(this._blob_url)
+			this._blob_url = null
+		}
 		super.disconnectedCallback()
 	}
 
@@ -123,17 +141,6 @@ export class QR extends Componente {
 																					correctLevel : this._config.nivel_correccion,
 																					useSVG: this._config.usarSVG
 																			});
-
-		// modifique la libreria para que envie el evento en el contenedor
-		this.qr_cont.addEventListener('QRCodeGenerado', () => {
-
-			const mime_type = 'image/png'
-			const data = this.util.blobDeBase64(this.obtenerImagenBase64(), 'image/png')
-			const blob = new Blob([data], { type: mime_type })
-			this.btn_descargar.setAttribute('href', URL.createObjectURL(blob))
-			this.btn_descargar.setAttribute('download', 'qr.png')
-
-		})
 	}
 
 	abrir(){
@@ -155,35 +162,16 @@ export class QR extends Componente {
    	return img_uri.split(',')[1]
 	}
 
-	copiarBase64(e){
-
+	copiarBase64(){
 		const data = this.obtenerImagenBase64()
+		if(!data) return
+		this.copiarAlPortapapeles(data, { mostrar_exito: false })
+	}
 
-  	if(!data) return
-
-   	navigator.clipboard.writeText(data)
-    .then(() => {
-    	//this.mensaje = this._('Copiado');
-    })
-    .catch(er => {
-   		console.error(er)
-      this.mensaje = this._('Imposible realizar la acción.')
-    })
-  }
-
-  copiarDatos(e){
-
-   	if(!this._config.datos) return
-
-    navigator.clipboard.writeText(this._config.datos)
-    .then(() => {
-     	//this.mensaje = this._('Copiado');
-    })
-    .catch(er => {
-    	console.error(er)
-      this.mensaje = this._('Imposible realizar la acción.')
-    })
-   }
+	copiarDatos(){
+		if(!this._config.datos) return
+		this.copiarAlPortapapeles(this._config.datos, { mostrar_exito: false })
+	}
 
 }
 

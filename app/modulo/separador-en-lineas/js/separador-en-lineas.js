@@ -101,7 +101,14 @@ export default class SeparadorEnLineas extends Modulo {
     const verf_tmp = this.verificador.value.trim()
     let verificador = null
 
-    if(verf_tmp) verificador = new RegExp(verf_tmp)
+    if(verf_tmp) {
+      try {
+        verificador = new RegExp(verf_tmp)
+      } catch(er) {
+        this.mensaje = this._('Expresión regular no válida.')
+        return
+      }
+    }
 
     const separador_linea = "\n"
     const items = entrada.split(separador)

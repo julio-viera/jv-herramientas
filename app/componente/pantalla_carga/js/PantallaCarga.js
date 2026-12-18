@@ -51,7 +51,7 @@ export class PantallaCarga extends HTMLElement {
 
 		if(!this.nodo_msj || !this._msj) return
 
-		this.nodo_msj.innerHTML = this._msj
+		this.nodo_msj.textContent = this._msj
 	}
 
 
@@ -66,7 +66,7 @@ export class PantallaCarga extends HTMLElement {
 
 		if(!this.nodo_titulo || !this._titulo) return
 
-		this.nodo_titulo.innerHTML = this._titulo
+		this.nodo_titulo.textContent = this._titulo
 	}
 
 
@@ -98,9 +98,9 @@ export class PantallaCarga extends HTMLElement {
 
 		this._porcentaje_carga = p
 
-		if(!this.barra_carga) return
+		if(!this.nodo_barra_carga) return
 
-		this.barra_carga.value = p
+		this.nodo_barra_carga.value = p
 	}
 
 	mostrar(modo = "") {

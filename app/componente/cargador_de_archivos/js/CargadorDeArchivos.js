@@ -37,20 +37,28 @@ export class CargadorDeArchivos extends Componente {
 		else this.props.mostrar_vista_previa = false
 
 		this.comp_etiqueta = ''
-		if (this.props.etiqueta && this.props.etiqueta.trim() != '') this.comp_etiqueta = this.props.etiqueta.trim();
-		else if (this.getAttribute('etiqueta')?.trim() != '') this.comp_etiqueta = this.getAttribute('etiqueta').trim()
+		const etiquetaProp = this.props.etiqueta != null ? String(this.props.etiqueta).trim() : ''
+		const etiquetaAttr = this.getAttribute('etiqueta')?.trim() ?? ''
+		if (etiquetaProp) this.comp_etiqueta = etiquetaProp;
+		else if (etiquetaAttr) this.comp_etiqueta = etiquetaAttr
 
 		this.maximo_archivos = 0
-		if (this.props.maximo_archivos && this.props.maximo_archivos.trim() != '') this.maximo_archivos = parseInt(this.props.maximo_archivos);
-		else if (this.getAttribute('maximo_archivos')?.trim() != '') this.maximo_archivos = parseInt(this.getAttribute('maximo_archivos'))
+		const maxProp = this.props.maximo_archivos != null ? String(this.props.maximo_archivos).trim() : ''
+		const maxAttr = this.getAttribute('maximo_archivos')?.trim() ?? ''
+		if (maxProp) this.maximo_archivos = parseInt(maxProp, 10) || 0;
+		else if (maxAttr) this.maximo_archivos = parseInt(maxAttr, 10) || 0
 
 		this.tipos_archivos = '*'
-		if (this.props.tipos_archivos && this.props.tipos_archivos.trim() != '') this.tipos_archivos = this.props.tipos_archivos.trim();
-		else if (this.getAttribute('tipos_archivos')?.trim() != '') this.tipos_archivos = this.getAttribute('tipos_archivos').trim()
+		const tiposProp = this.props.tipos_archivos != null ? String(this.props.tipos_archivos).trim() : ''
+		const tiposAttr = this.getAttribute('tipos_archivos')?.trim() ?? ''
+		if (tiposProp) this.tipos_archivos = tiposProp;
+		else if (tiposAttr) this.tipos_archivos = tiposAttr
 
 		this.peso_maximo_archivos_mb = 0
-		if (this.props.peso_maximo_archivos_mb && this.props.peso_maximo_archivos_mb.trim() != '') this.peso_maximo_archivos_mb = parseInt(this.props.peso_maximo_archivos_mb);
-		else if (this.getAttribute('peso_maximo_archivos_mb')?.trim() != '') this.peso_maximo_archivos_mb = parseInt(this.getAttribute('peso_maximo_archivos_mb'))
+		const pesoProp = this.props.peso_maximo_archivos_mb != null ? String(this.props.peso_maximo_archivos_mb).trim() : ''
+		const pesoAttr = this.getAttribute('peso_maximo_archivos_mb')?.trim() ?? ''
+		if (pesoProp) this.peso_maximo_archivos_mb = parseInt(pesoProp, 10) || 0;
+		else if (pesoAttr) this.peso_maximo_archivos_mb = parseInt(pesoAttr, 10) || 0
 
 
 		this._cont_vistas_previas = this.crear("div", { class: "cargador-de-archivos-cont-vistas-previas" }, '')
@@ -93,20 +101,20 @@ export class CargadorDeArchivos extends Componente {
 		for(const arch of e.target.files){
 			this._cargarArchivo(arch);
 		}
-
+		e.target.value = '';
 	}
 
 	_cargarArchivo(arch){
 		this.mensajeEstado = '';
 
-		if (this._cont_vistas_previas.childNodes.length >= this.maximo_archivos){
-			this.mensajeEstado = this._('Cantidad máxima de archivos cargados: ' + this.maximo_archivos);
+		if (this.maximo_archivos > 0 && this._cont_vistas_previas.childNodes.length >= this.maximo_archivos){
+			this.mensajeEstado = this._('Cantidad máxima de archivos cargados:') + ' ' + this.maximo_archivos;
 			return;
 		}
 
-		if(this.peso_maximo_archivos_mb){
+		if(this.peso_maximo_archivos_mb > 0){
 			if(arch.size >= (this.peso_maximo_archivos_mb * 1024 * 1024)){
-				this.mensajeEstado = this._('El archivo es muy grande.' + ' ' + arch.name);
+				this.mensajeEstado = this._('El archivo es muy grande.') + ' ' + arch.name;
 				return;
 			}
 		}
@@ -152,6 +160,7 @@ export class VistaArchivo extends Componente {
 		this._construido = false;
 		this._cargando_archivo = false;
 		this._archivo = null;
+		this._object_url = null;
 	}
 
 	connectedCallback() {
@@ -161,6 +170,10 @@ export class VistaArchivo extends Componente {
 	}
 
 	disconnectedCallback() {
+		if (this._object_url) {
+			URL.revokeObjectURL(this._object_url)
+			this._object_url = null
+		}
 		super.disconnectedCallback()
 	}
 
@@ -219,24 +232,33 @@ export class VistaArchivo extends Componente {
 
 
 	crearVistaPrevia(archivo){
+		if (this._object_url) {
+			URL.revokeObjectURL(this._object_url);
+			this._object_url = null;
+		}
+
 		let mime_type = archivo.type;
 		let vista_previa = null;
 
 		if(/^image\/.+$/.test(mime_type)){
 			vista_previa = this.crear('img', {id: this.id + 'vista-previa', class: 'vista-archivo-item'})
-			vista_previa.src = URL.createObjectURL(archivo);
+			this._object_url = URL.createObjectURL(archivo);
+			vista_previa.src = this._object_url;
 		}
 		else if(mime_type == 'application/pdf'){
 		 	vista_previa = this.crear('embed', {id: this.id + 'vista-previa', class: 'vista-archivo-item', type: 'application/pdf', frameBorder: "0", scrolling: "auto"})
-			vista_previa.src = URL.createObjectURL(archivo);
+			this._object_url = URL.createObjectURL(archivo);
+			vista_previa.src = this._object_url;
 		}
 		else if(/^video\/.+$/.test(mime_type)){
 			vista_previa = this.crear('video', {id: this.id + 'vista-previa', class: 'vista-archivo-item', controls: true})
-			vista_previa.src = URL.createObjectURL(archivo);
+			this._object_url = URL.createObjectURL(archivo);
+			vista_previa.src = this._object_url;
 		}
 		else if(/^audio\/.+$/.test(mime_type)){
 			vista_previa = this.crear('audio', {id: this.id + 'vista-previa', class: 'vista-archivo-item', controls: true})
-			vista_previa.src = URL.createObjectURL(archivo);
+			this._object_url = URL.createObjectURL(archivo);
+			vista_previa.src = this._object_url;
 		}
 		else if(/^text\/.+$/.test(mime_type)){
 			const reader = new FileReader();

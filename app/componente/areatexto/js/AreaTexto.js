@@ -21,6 +21,9 @@ export class AreaTexto extends Componente {
 		this._abierto = false;
 		this._construido = false;
 		this._cargando_archivo = false;
+		this._blob_url = null;
+		this._resaltado_timer = null;
+		this._busqueda_pos = 0;
 	}
 
 	connectedCallback() {
@@ -30,6 +33,18 @@ export class AreaTexto extends Componente {
 	}
 
 	disconnectedCallback() {
+		if (this._blob_url) {
+			URL.revokeObjectURL(this._blob_url)
+			this._blob_url = null
+		}
+		if (this._resaltado_timer) {
+			clearTimeout(this._resaltado_timer)
+			this._resaltado_timer = null
+		}
+		if (this._resize_observer) {
+			this._resize_observer.disconnect()
+			this._resize_observer = null
+		}
 		super.disconnectedCallback()
 	}
 
@@ -79,11 +94,11 @@ export class AreaTexto extends Componente {
 		else this.props.usar_caja_busqueda = false
 
 
-		this.btn_maximizar = this.crear("div", { class: "areatexto-btn", title: this._('Maximizar')}, this.crearDeCadena(this._iconos('ui').maximizar))
-		this.btn_copiar_texto = this.crear("div", { class: "areatexto-btn", title: this._('Copiar')}, this.crearDeCadena(this._iconos('ui').copiar))
-		this.btn_pegar_texto = this.crear("div", { class: "areatexto-btn", title: this._('Pegar')}, this.crearDeCadena(this._iconos('ui').pegar))
-		this.btn_limpiar_texto = this.crear("div", { class: "areatexto-btn", title: this._('Limpiar')}, this.crearDeCadena(this._iconos('ui').limpiar))
-		this.btn_descargar_texto = this.crear("a", { class: "areatexto-btn", title: this._('Descargar')}, this.crearDeCadena(this._iconos('ui').descargar))
+		this.btn_maximizar = this.crear("button", { type: "button", class: "areatexto-btn", title: this._('Maximizar'), "aria-label": this._('Maximizar')}, this.crearDeCadena(this._iconos('ui').maximizar))
+		this.btn_copiar_texto = this.crear("button", { type: "button", class: "areatexto-btn", title: this._('Copiar'), "aria-label": this._('Copiar')}, this.crearDeCadena(this._iconos('ui').copiar))
+		this.btn_pegar_texto = this.crear("button", { type: "button", class: "areatexto-btn", title: this._('Pegar'), "aria-label": this._('Pegar')}, this.crearDeCadena(this._iconos('ui').pegar))
+		this.btn_limpiar_texto = this.crear("button", { type: "button", class: "areatexto-btn", title: this._('Limpiar'), "aria-label": this._('Limpiar')}, this.crearDeCadena(this._iconos('ui').limpiar))
+		this.btn_descargar_texto = this.crear("a", { class: "areatexto-btn", title: this._('Descargar'), "aria-label": this._('Descargar')}, this.crearDeCadena(this._iconos('ui').descargar))
 		this.range_tamanio_texto = this.crear("input", { class: "range-vertical", type: "range", min: 0.5, max: 2.0, step: 0.1, value: 1.0})
 		this._texto = this.crear("textarea", { class: 'areatexto-texto' })
 		this._mensaje_estado = this.crear("div", { class: "areatexto-mensaje" }, '')
@@ -109,7 +124,7 @@ export class AreaTexto extends Componente {
 		if(!this.props.usar_caja_busqueda) this._cont_busqueda.ocultar()
 
 
-		this._cont_cabecera = this.crear("div", {class: 'areatexto-cabecera'}, [this._area_titulo, this._area_descripcion])
+		this._cont_cabecera = this.crear("div", {class: 'areatexto-cabecera'}, [this._area_titulo, this._area_descripcion, this._cont_busqueda])
 		this._cont_botones = this.crear("div", {class: 'areatexto-cont-botones'}, [this.btn_maximizar, this.btn_copiar_texto, this.btn_pegar_texto, this.btn_limpiar_texto, this.btn_descargar_texto, this.range_tamanio_texto])
 		this._cont_mensaje = this.crear("div", {class: 'areatexto-cont-mensaje'}, [this._mensaje_estado])
 		this._cont_estadisticas = this.crear("div", {class: 'areatexto-cont-estadisticas'}, [this._estadisticas])
@@ -143,7 +158,7 @@ export class AreaTexto extends Componente {
 			this._area_fondo_color.scrollLeft = left;
 		})
 
-		this._texto.addEventListener('dropover', (e) => {
+		this._texto.addEventListener('dragover', (e) => {
 			e.preventDefault();
 		})
 
@@ -157,14 +172,14 @@ export class AreaTexto extends Componente {
       }
 		})
 
-		const resizeObserver = new ResizeObserver((entries) => {
+		this._resize_observer = new ResizeObserver((entries) => {
 		  for (const entry of entries) {
 					const espacio = entry.target.getBoundingClientRect()
 					this._area_fondo_color.style.width = espacio.width + 'px'
 					this._area_fondo_color.style.height = espacio.height + 'px'
 		  }
 		});
-		resizeObserver.observe(this._texto);
+		this._resize_observer.observe(this._texto);
 
 		this.range_tamanio_texto.addEventListener('input', (e) => {
 			this.ponerTamanioFuente(this.range_tamanio_texto.value)
@@ -211,10 +226,14 @@ export class AreaTexto extends Componente {
 
 		this.mensajeEstado = ''
 
-		const mime_type = 'text/plain'
+		if (this._blob_url) {
+			URL.revokeObjectURL(this._blob_url)
+			this._blob_url = null
+		}
 		const data = this._texto.value
-		const blob = new Blob([data], { type: mime_type })
-		this.btn_descargar_texto.setAttribute('href', URL.createObjectURL(blob))
+		const blob = new Blob([data], { type: 'text/plain' })
+		this._blob_url = URL.createObjectURL(blob)
+		this.btn_descargar_texto.setAttribute('href', this._blob_url)
 		this.btn_descargar_texto.setAttribute('download', this.archivo_descargar + '.txt')
 
 		const ev = new Event('AreaTextoCambio');
@@ -222,21 +241,29 @@ export class AreaTexto extends Componente {
 		this.dispatchEvent(ev);
 
 		this.actualizarEstadisticas()
-		this.actualizarResaltado()
+		if (this._resaltado_timer) clearTimeout(this._resaltado_timer)
+		if (data.length > 20000) {
+			this._resaltado_timer = setTimeout(this.actualizarResaltado, 80)
+		} else {
+			this.actualizarResaltado()
+		}
 	}
 
 	actualizarEstadisticas(){
 		if(!this.props.mostrar_estadisticas) return
 
 		const sin_espacios = this._texto.value.trim()
-		if(sin_espacios == '') return
+		if(sin_espacios == '') {
+			this._estadisticas.textContent = ''
+			return
+		}
 
 		const palabras = sin_espacios.split(/\s+/).length
 		const lineas = this._texto.value.split(/\n/).length
 		const caracteres = this._texto.value.length
 		const encoder = new TextEncoder();
-    const byteArray = encoder.encode(this._texto.value);
-    const bytes = byteArray.length;
+		const byteArray = encoder.encode(this._texto.value);
+		const bytes = byteArray.length;
 		const bk = bytes / 1024;
 		const bm = bytes / 1024 / 1024;
 
@@ -245,51 +272,43 @@ export class AreaTexto extends Componente {
 		est += this._('Cantidad de lineas') + " " + lineas + " | "
 		est += this._('Peso') + " " + bk.toFixed(2) + "KB " + (bm > 1.0 ? bm.toFixed(4) + "MB" : '')
 
-		this._estadisticas.innerHTML = est
+		this._estadisticas.textContent = est
 	}
 
 	actualizarResaltado(){
 		const lines = this._texto.value.split('\n');
-		let todo = '';
-		let contador = 0;
 		let max_largo = 0;
 
-		lines.forEach((texto, index) => {
-			if(texto.length > max_largo) max_largo = texto.length
-		})
-
-		max_largo *= 2;
+		for (let i = 0; i < lines.length; i++) {
+			if (lines[i].length > max_largo) max_largo = lines[i].length
+		}
 
 		this._area_fondo_color.innerHTML = '';
 		this._cont_conteo_lineas.innerHTML = '';
 
-		const todos = []
-		const conteo_lineas = []
-		lines.forEach((texto, index) => {
-		  let clase = 'impar';
-			contador++;
-		  if (contador % 2 == 0) {
-		    clase = 'par';
-		  }
+		const fragFondo = document.createDocumentFragment()
+		const fragLineas = document.createDocumentFragment()
 
-			texto = texto.padEnd(max_largo, " ");
+		for (let idx = 0; idx < lines.length; idx++) {
+			const contador = idx + 1
+			const clase = (contador % 2 === 0) ? 'par' : 'impar'
+			const texto = lines[idx].padEnd(max_largo, "\u00a0")
 
 			const nodo = document.createElement('span')
-			nodo.setAttribute('class', "areatexto-fondo-color-linea areatexto-fondo-color-linea-" + clase)
-			nodo.innerText = texto
-			todos.push(nodo)
-			todos.push(document.createElement('br'))
+			nodo.className = "areatexto-fondo-color-linea areatexto-fondo-color-linea-" + clase
+			nodo.textContent = texto || '\u00a0'
+			fragFondo.appendChild(nodo)
+			fragFondo.appendChild(document.createElement('br'))
 
 			const clinea = document.createElement('span')
-			clinea.setAttribute('class', "areatexto-fondo-color-numero-linea areatexto-fondo-color-numero-linea-" + clase)
-			clinea.innerText = contador
-			conteo_lineas.push(clinea)
-			conteo_lineas.push(document.createElement('br'))
+			clinea.className = "areatexto-fondo-color-numero-linea areatexto-fondo-color-numero-linea-" + clase
+			clinea.textContent = String(contador)
+			fragLineas.appendChild(clinea)
+			fragLineas.appendChild(document.createElement('br'))
+		}
 
-		});
-
-		this._area_fondo_color.append(...todos)
-		this._cont_conteo_lineas.append(...conteo_lineas)
+		this._area_fondo_color.appendChild(fragFondo)
+		this._cont_conteo_lineas.appendChild(fragLineas)
 	}
 
 	ponerTamanioFuente(tamanio){
@@ -297,7 +316,19 @@ export class AreaTexto extends Componente {
 	}
 
 	buscar(texto){
-		console.log('busca: ', texto)
+		const contenido = this._texto.value
+		if (!contenido || !texto) return
+		const lowerContenido = contenido.toLowerCase()
+		const lowerTexto = texto.toLowerCase()
+		let pos = lowerContenido.indexOf(lowerTexto, this._busqueda_pos)
+		if (pos === -1) pos = lowerContenido.indexOf(lowerTexto, 0)
+		if (pos === -1) {
+			this.mensajeEstado = this._('No hay resultados.')
+			return
+		}
+		this._busqueda_pos = pos + texto.length
+		this._texto.focus()
+		this._texto.setSelectionRange(pos, pos + texto.length)
 	}
 
 	cargarArchivo(arch){
@@ -333,42 +364,26 @@ export class AreaTexto extends Componente {
 	}
 
 	pegarTexto(){
-  	navigator.clipboard.readText()
-    .then((datos) => {
-    	this.mensajeEstado = this._('Pegado');
-     	this._texto.value = datos
-      this._texto.dispatchEvent(new Event('change'))
-    })
-    .catch(er => {
-   		console.error(er)
-      this.mensajeEstado = this._('Imposible realizar la acción.')
-    })
+		this.pegarDelPortapapeles(this._texto, {
+			notificar: (m) => { this.mensajeEstado = m }
+		})
+	}
 
-  }
+	copiarTexto(){
+		if(!this._texto.value) return
+		this.copiarAlPortapapeles(this._texto.value, {
+			notificar: (m) => { this.mensajeEstado = m }
+		})
+	}
 
-  copiarTexto(){
- 		if(!this._texto.value) return
-
-  	navigator.clipboard.writeText(this._texto.value)
-   	.then(() => {
-   		this.mensajeEstado = this._('Copiado');
-    })
-    .catch(er => {
-  		console.error(er)
-     	this.mensajeEstado = this._('Imposible realizar la acción.')
-    })
-
-  }
-
-  limpiarTexto(){
-		this.mensajeEstado = ''
-  	this._texto.value = ''
-		this._area_fondo_color.innerHTML = ''
-		this._cont_conteo_lineas.innerHTML = ''
+	limpiarTexto(){
+		this._texto.value = ''
+		this._busqueda_pos = 0
+		this.cambioTexto()
 		const ev = new Event('AreaTextoLimpio');
 		ev.area_texto = this;
 		this.dispatchEvent(ev);
-  }
+	}
 }
 
 customElements.define("ui-area-texto", AreaTexto)

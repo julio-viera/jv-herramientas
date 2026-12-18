@@ -2,6 +2,7 @@
 *    @author     Julio Viera 2023
 */
 import { MensajeUI } from "./componente/mensaje/js/MensajeUI.js"
+import { Util } from "./Util.js"
 
 export class BaseUI extends HTMLElement {
 	constructor(p) {
@@ -315,6 +316,48 @@ export class BaseUI extends HTMLElement {
 	}
 	_iconos(t) {
 		return window.ui_iconos && window.ui_iconos[t] ? window.ui_iconos[t] : null
+	}
+
+	async copiarAlPortapapeles(fuente, { mostrar_exito = true, mostrar_error = true, notificar = null } = {}) {
+		const texto = typeof fuente === 'string'
+			? fuente
+			: (fuente && 'value' in fuente ? fuente.value : (fuente?.textContent ?? ''))
+
+		if (!texto) return false
+
+		const informar = notificar ?? ((m) => { this.mensaje = m })
+		try {
+			await Util.copiarPortapapeles(texto)
+			if (mostrar_exito) informar(this._('Copiado'))
+			return true
+		} catch (er) {
+			console.error(er)
+			if (mostrar_error) informar(this._('Imposible realizar la acción.'))
+			return false
+		}
+	}
+
+	async pegarDelPortapapeles(destino = null, { evento = 'change', mostrar_exito = true, mostrar_error = true, notificar = null } = {}) {
+		const informar = notificar ?? ((m) => { this.mensaje = m })
+		try {
+			const datos = await Util.pegarPortapapeles()
+			if (mostrar_exito) informar(this._('Pegado'))
+			if (destino) {
+				if ('value' in destino) {
+					destino.value = datos
+					if (evento) destino.dispatchEvent(new Event(evento))
+				} else if ('texto' in destino) {
+					destino.texto = datos
+				} else {
+					destino.textContent = datos
+				}
+			}
+			return datos
+		} catch (er) {
+			console.error(er)
+			if (mostrar_error) informar(this._('Imposible realizar la acción.'))
+			return null
+		}
 	}
 }
 

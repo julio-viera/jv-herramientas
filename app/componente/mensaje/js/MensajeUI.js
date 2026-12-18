@@ -43,7 +43,7 @@ export class MensajeUI extends HTMLElement {
 		}
 
 		clearTimeout(this.msj_tout_id)
-		this.mensaje_texto.innerHTML = m
+		this.mensaje_texto.textContent = m
 		this.style.display = 'block'
 		this.msj_tout_id = setTimeout(() => {
 			this.cerrar()
@@ -51,7 +51,7 @@ export class MensajeUI extends HTMLElement {
 	}
 
 	get mensaje() {
-		return this.mensaje_texto.innerHTML
+		return this.mensaje_texto.textContent
 	}
 }
 customElements.define("ui-mensaje", MensajeUI)

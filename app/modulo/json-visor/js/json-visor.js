@@ -47,10 +47,9 @@ export default class VisorJsonModulo extends Modulo {
 
 		this.entrada_json_btn_procesar.addEventListener("click", this.procesar);
 
-		this.entrada_json.addEventListener("input", () => {
-			console.log('input valida??')
-			//clearTimeout(this.debounceT);
-			//this.debounceT = setTimeout(this.validateOnly, 250);
+		this.entrada_json.addEventListener("AreaTextoCambio", () => {
+			clearTimeout(this._debounceT);
+			this._debounceT = setTimeout(this.procesar, 250);
 		});
 
 		this.entrada_json.texto = JSON.stringify(JSON_EJEMPLO, null, 2);

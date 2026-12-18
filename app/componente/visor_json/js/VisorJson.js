@@ -1,5 +1,6 @@
 
 import { Componente } from "../../Componente.js"
+import { parseJSONWithLocation } from "../../diagnostico_json/js/DiagnosticoJson.js"
 
 export class VisorJson extends Componente {
 	constructor(props) {
@@ -48,15 +49,40 @@ export class VisorJson extends Componente {
 
 		this._abierto = false;
 		this._construido = false;
+		this._onMouseMove = (e) => {
+			if (!this.moviendo_panel) return;
+			this.panel_pos_x = this.panel_ini_pos_x + (e.clientX - this.panel_mouse_x);
+			this.panel_pos_y = this.panel_ini_pos_y + (e.clientY - this.panel_mouse_y);
+			this.aplicarTransformacion();
+		};
+		this._onMouseUp = () => {
+			this.moviendo_panel = false;
+			if (this.panel_canvas) this.panel_canvas.classList.remove("grabbing");
+		};
+		this._listeners_ventana = false;
 	}
 
 	connectedCallback() {
 		super.connectedCallback()
 
 		this.construirUI(this.props)
+		if (!this._listeners_ventana) {
+			window.addEventListener("mousemove", this._onMouseMove);
+			window.addEventListener("mouseup", this._onMouseUp);
+			this._listeners_ventana = true;
+		}
 	}
 
 	disconnectedCallback() {
+		if (this._listeners_ventana) {
+			window.removeEventListener("mousemove", this._onMouseMove);
+			window.removeEventListener("mouseup", this._onMouseUp);
+			this._listeners_ventana = false;
+		}
+		if (this.busqueda_timeout) {
+			clearTimeout(this.busqueda_timeout);
+			this.busqueda_timeout = null;
+		}
 		super.disconnectedCallback()
 	}
 
@@ -74,6 +100,7 @@ export class VisorJson extends Componente {
 		this.cont_lineas	 = this._cont.querySelector('[json_visor="cont_lineas"]');
 		this.panel_canvas	= this._cont.querySelector('[json_visor="panel_canvas"]');
 		this.cont_arbol		= this._cont.querySelector('[json_visor="cont_arbol"]');
+		this.cont_diagnostico = this._cont.querySelector('[json_visor="cont_diagnostico"]');
 		this.cont_zoom_pie	= this._cont.querySelector('[json_visor="cont_zoom_pie"]');
 		this.estado_parseo	= this._cont.querySelector('[json_visor="estado_parseo"]');
 		this.estado_parseo_texto	= this._cont.querySelector('[json_visor="estado_parseo_texto"]');
@@ -102,23 +129,13 @@ export class VisorJson extends Componente {
 
 
 		this.panel_canvas.addEventListener("mousedown", (e) => {
-			if (e.target.closest(".toggle")) return;
+			if (e.target.closest(".toggle") || e.target.closest(".btn-intercambiar")) return;
 			this.moviendo_panel = true;
 			this.panel_canvas.classList.add("grabbing");
 			this.panel_mouse_x = e.clientX;
 			this.panel_mouse_y = e.clientY;
 			this.panel_ini_pos_x = this.panel_pos_x;
 			this.panel_ini_pos_y = this.panel_pos_y;
-		});
-		window.addEventListener("mousemove", (e) => {
-			if (!this.moviendo_panel) return;
-			this.panel_pos_x = this.panel_ini_pos_x + (e.clientX - this.panel_mouse_x);
-			this.panel_pos_y = this.panel_ini_pos_y + (e.clientY - this.panel_mouse_y);
-			this.aplicarTransformacion();
-		});
-		window.addEventListener("mouseup", () => {
-			this.moviendo_panel = false;
-			this.panel_canvas.classList.remove("grabbing");
 		});
 
 		this.panel_canvas.addEventListener("wheel", (e) => {
@@ -358,7 +375,7 @@ export class VisorJson extends Componente {
 
 	obtenerHtmlCampo(row){
 		const kClass = "clave" + (row.busqueda_clave_encontrada ? " encontrado" : "") + (row.busqueda_clave_encontrada && row.es_resultado_busqueda ? " encontrado-actual" : "");
-		const vExtra = (row.busqueda_valor_encontrado ? " match" : "") + (row.busqueda_valor_encontrado && row.es_resultado_busqueda ? " encontrado-actual" : "");
+		const vExtra = (row.busqueda_valor_encontrado ? " encontrado" : "") + (row.busqueda_valor_encontrado && row.es_resultado_busqueda ? " encontrado-actual" : "");
 		let valueHtml;
 		if (row.tipo !== "primitivo") {
 			valueHtml = `<span class="valor exp${vExtra}">${this.esc(row.label)}</span>`;
@@ -423,7 +440,7 @@ export class VisorJson extends Componente {
 
 		if (node.filas.length === 1 && node.filas[0].tipo === "primitivo") {
 			const row = node.filas[0];
-			const vExtra = (row.busqueda_valor_encontrado ? " match" : "") + (row.busqueda_valor_encontrado && row.es_resultado_busqueda ? " encontrado-actual" : "");
+			const vExtra = (row.busqueda_valor_encontrado ? " encontrado" : "") + (row.busqueda_valor_encontrado && row.es_resultado_busqueda ? " encontrado-actual" : "");
 			const rowClass = "nodo-fila fila-arbol" + (row.es_resultado_busqueda ? " nodo-fila-encontrada" : "");
 			const valueHtml = row.es_color
 				? `<span class="s-color" style="background:${this.esc(row.text)}"></span><span class="valor str${vExtra}">${this.esc(row.text)}</span>`
@@ -574,6 +591,7 @@ export class VisorJson extends Componente {
 		this.vista_actual= view;
 		this.btn_vista_grafo.classList.toggle("activo", view === "grafo");
 		this.btn_vista_arbol.classList.toggle("activo", view === "arbol");
+		if (this.cont_diagnostico) this.cont_diagnostico.style.display = "none";
 		this.panel_canvas.style.display = view === "grafo" ? "" : "none";
 		this.cont_arbol.style.display	 = view === "arbol"	? "block" : "none";
 		this.cont_zoom_pie.style.display = view === "grafo" ? "flex" : "none";
@@ -587,28 +605,48 @@ export class VisorJson extends Componente {
 	}
 
 	validarJson(){
-		try {
-			JSON.parse(this._json);
+		const texto = this._json ?? "";
+		if (!texto.trim()) {
 			this.estado_parseo.classList.remove("no_valido");
-			this.estado_parseo_texto.textContent = this._("JSON válido");
-			return true;
+			this.estado_parseo_texto.textContent = this._("En espera");
+			if (this.cont_diagnostico) {
+				this.cont_diagnostico.evaluar("");
+				this.cont_diagnostico.style.display = "block";
+			}
+			this.panel_canvas.style.display = "none";
+			this.cont_arbol.style.display = "none";
+			this.cont_zoom_pie.style.display = "none";
+			return { valido: false, vacio: true, value: null };
+		}
+
+		try {
+			const { value, warnings } = parseJSONWithLocation(texto);
+			this.estado_parseo.classList.remove("no_valido");
+			this.estado_parseo_texto.textContent = this._("JSON válido") + (warnings.length ? ` (${warnings.length})` : "");
+			if (this.cont_diagnostico) this.cont_diagnostico.style.display = "none";
+			return { valido: true, vacio: false, value, warnings };
 		} catch (err) {
 			this.estado_parseo.classList.add("no_valido");
-			this.estado_parseo_texto.textContent = this._("JSON no válido");
-			return false;
+			const loc = err && err.line ? ` (${this._("línea")} ${err.line}, ${this._("columna")} ${err.col})` : "";
+			this.estado_parseo_texto.textContent = this._("JSON no válido") + loc;
+			if (this.cont_diagnostico) {
+				this.cont_diagnostico.evaluar(texto);
+				this.cont_diagnostico.style.display = "block";
+			}
+			this.panel_canvas.style.display = "none";
+			this.cont_arbol.style.display = "none";
+			this.cont_zoom_pie.style.display = "none";
+			return { valido: false, vacio: false, value: null, error: err };
 		}
 	}
 
 	dibujar(){
-		let json_parseado;
-		try {
-			json_parseado = JSON.parse(this._json);
-		} catch (err) {
-			console.error(err);
-			this.validarJson();
+		const res = this.validarJson();
+		if (!res.valido) {
+			this.conteo_de_nodos.textContent = "0" + this._(" nodos");
 			return;
 		}
-		this.validarJson();
+		const json_parseado = res.value;
 		this.nodos = {};
 		this.nodos_ids = 0;
 		this.nodo_raiz_id = this.construirNodo(json_parseado, null);
@@ -714,19 +752,20 @@ export class VisorJson extends Componente {
 					<button class="icono"json_visor="busqueda_siguiente">↓</button>
 					<button class="icono" json_visor="busqueda_limpiar">✕</button>
 					<select json_visor="ambito_busqueda" class="ambito_busqueda">
-						<option value="all">Todo</option>
-						<option value="keys">Campos</option>
-						<option value="values">Valores</option>
+						<option value="all">${this.esc(this._('Todos'))}</option>
+						<option value="keys">${this.esc(this._('Campos'))}</option>
+						<option value="values">${this.esc(this._('Valores'))}</option>
 					</select>
 				</div>
 				<div class="cont-acciones">
-					<button json_visor="btn_expandir_todo">⤢</button>
-					<button json_visor="btn_colapsar_todo">⤡</button>
-					<button json_visor="btn_maximizar">🗖</button>
+					<button type="button" json_visor="btn_expandir_todo" title="${this.esc(this._('Expandir todo'))}">⤢</button>
+					<button type="button" json_visor="btn_colapsar_todo" title="${this.esc(this._('Colapsar todo'))}">⤡</button>
+					<button type="button" json_visor="btn_maximizar" title="${this.esc(this._('Maximizar'))}">🗖</button>
 				</div>
 		</div>
 
 		<div class="cuerpo-json-visor">
+			<ui-diagnostico-json json_visor="cont_diagnostico" style="display: none; width: 100%; overflow: auto;"></ui-diagnostico-json>
 			<div class="panel_canvas grabbing" json_visor="panel_canvas" style="">
 				<svg class="cont_lineas" json_visor="cont_lineas" width="1130" height="820" style="transform: translate(-84px, 28.2065px) scale(0.932258);"></svg>
 				<div json_visor="cont_grafo" class="cont_grafo" style="transform: translate(-84px, 28.2065px) scale(0.932258);"></div>

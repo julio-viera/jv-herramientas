@@ -54,17 +54,18 @@ export default class Base64Codificar extends Modulo {
 
 		this.mensaje = ''
 		if(!this.codificar_entrada.texto){
+			this.codificar_salida.texto = ''
 			return
 		}
 
 		this.mensaje = this._('Procesando')
 
-		setTimeout(this.codifireal, 100)
+		setTimeout(this.codifireal, 50)
 	}
 
 	codifireal(){
 		try{
-			this.codificar_salida.texto = btoa(this.codificar_entrada.texto)
+			this.codificar_salida.texto = this.util.codificarBase64UTF8(this.codificar_entrada.texto)
 			this.mensaje = ''
 		}
 		catch(er){

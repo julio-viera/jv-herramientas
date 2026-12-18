@@ -1,0 +1,247 @@
+:root {
+	--diag-bg: var(--bg-control, #fff);
+	--diag-panel: var(--bg-panel, #e1e8ef);
+	--diag-panel-2: var(--bg-control-3, #eee);
+	--diag-border: var(--br-panel, #a9a9a9);
+	--diag-text: var(--fc-contenido, #000);
+	--diag-muted: #4b5563;
+	--diag-dim: #6b7280;
+	--diag-ok: #047857;
+	--diag-ok-bg: #d1fae5;
+	--diag-ok-br: #6ee7b7;
+	--diag-err: #b91c1c;
+	--diag-err-bg: #fee2e2;
+	--diag-err-br: #fca5a5;
+	--diag-warn: #b45309;
+	--diag-snippet-bg: #f8fafc;
+	--diag-mono: ui-monospace, "JetBrains Mono", "Fira Code", "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+:root[data-theme="oscuro"] {
+	--diag-bg: #0F1115;
+	--diag-panel: #171A21;
+	--diag-panel-2: #1D212A;
+	--diag-border: #262B36;
+	--diag-text: #E4E7EC;
+	--diag-muted: #9ca3af;
+	--diag-dim: #6b7280;
+	--diag-ok: #34D399;
+	--diag-ok-bg: #0F2E24;
+	--diag-ok-br: #1c4d3c;
+	--diag-err: #F87171;
+	--diag-err-bg: #331414;
+	--diag-err-br: #5b2222;
+	--diag-warn: #FBBF24;
+	--diag-snippet-bg: #0D0F13;
+}
+
+ui-diagnostico-json {
+	display: block;
+	font-family: var(--diag-mono);
+	color: var(--diag-text);
+}
+
+ui-diagnostico-json .diag-wrap {
+	padding: 0.75em;
+	background: var(--diag-bg);
+	border: 1px solid var(--diag-border);
+	border-radius: var(--redondeado-1, 0.25em);
+}
+
+ui-diagnostico-json .status-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 4px 12px;
+	border-radius: 999px;
+	font-size: 0.8em;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	font-weight: 700;
+	margin-bottom: 0.85em;
+}
+
+ui-diagnostico-json .status-pill.idle {
+	background: var(--diag-panel);
+	color: var(--diag-muted);
+	border: 1px solid var(--diag-border);
+}
+
+ui-diagnostico-json .status-pill.ok {
+	background: var(--diag-ok-bg);
+	color: var(--diag-ok);
+	border: 1px solid var(--diag-ok-br);
+}
+
+ui-diagnostico-json .status-pill.bad {
+	background: var(--diag-err-bg);
+	color: var(--diag-err);
+	border: 1px solid var(--diag-err-br);
+}
+
+ui-diagnostico-json .dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+ui-diagnostico-json .empty-hint {
+	color: var(--diag-muted);
+	font-size: 0.9em;
+	line-height: 1.6;
+}
+
+ui-diagnostico-json .diag {
+	border-left: 3px solid var(--diag-err);
+	background: var(--diag-panel);
+	border-radius: 0 6px 6px 0;
+	padding: 12px 14px;
+	font-size: 0.92em;
+}
+
+ui-diagnostico-json .diag .headline {
+	color: var(--diag-err);
+	font-weight: 700;
+	margin-bottom: 4px;
+}
+
+ui-diagnostico-json .diag .headline .code {
+	color: var(--diag-dim);
+	font-weight: 400;
+}
+
+ui-diagnostico-json .diag .loc {
+	color: var(--diag-muted);
+	margin-bottom: 10px;
+	font-size: 0.9em;
+}
+
+ui-diagnostico-json .diag .loc .arrow {
+	color: var(--diag-dim);
+}
+
+ui-diagnostico-json .snippet {
+	background: var(--diag-snippet-bg);
+	border: 1px solid var(--diag-border);
+	border-radius: 4px;
+	padding: 8px 0;
+	margin-bottom: 10px;
+	overflow-x: auto;
+	font-family: var(--diag-mono);
+}
+
+ui-diagnostico-json .snippet .row {
+	display: flex;
+	white-space: pre;
+	font-size: 0.9em;
+	line-height: 1.55;
+	font-family: var(--diag-mono);
+}
+
+ui-diagnostico-json .snippet .ln {
+	flex: 0 0 44px;
+	text-align: right;
+	color: var(--diag-dim);
+	padding-right: 12px;
+	user-select: none;
+	border-right: 1px solid var(--diag-border);
+	margin-right: 12px;
+	font-family: var(--diag-mono);
+}
+
+ui-diagnostico-json .snippet .row.target .ln {
+	color: var(--diag-err);
+	font-weight: 700;
+}
+
+ui-diagnostico-json .snippet .code {
+	color: var(--diag-text);
+	font-family: var(--diag-mono);
+}
+
+ui-diagnostico-json .snippet .caretrow .ln {
+	color: transparent;
+	border-right: 1px solid transparent;
+}
+
+ui-diagnostico-json .snippet .caretrow .code {
+	color: var(--diag-err);
+	font-weight: 700;
+}
+
+ui-diagnostico-json .suggestion {
+	font-size: 0.9em;
+	color: var(--diag-muted);
+	padding-top: 8px;
+	border-top: 1px dashed var(--diag-border);
+}
+
+ui-diagnostico-json .suggestion b {
+	color: var(--diag-warn);
+	font-weight: 700;
+}
+
+ui-diagnostico-json .suggestion code,
+ui-diagnostico-json .empty-hint code {
+	color: var(--diag-text);
+	background: var(--diag-panel-2);
+	padding: 1px 5px;
+	border-radius: 3px;
+	font-family: var(--diag-mono);
+}
+
+ui-diagnostico-json .ok-box {
+	border-left: 3px solid var(--diag-ok);
+	background: var(--diag-panel);
+	border-radius: 0 6px 6px 0;
+	padding: 12px 14px;
+	font-size: 0.92em;
+}
+
+ui-diagnostico-json .ok-box .headline {
+	color: var(--diag-ok);
+	font-weight: 700;
+	margin-bottom: 8px;
+}
+
+ui-diagnostico-json .stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+	gap: 10px;
+	margin-top: 6px;
+}
+
+ui-diagnostico-json .stat {
+	background: var(--diag-panel-2);
+	border: 1px solid var(--diag-border);
+	border-radius: 4px;
+	padding: 8px 10px;
+}
+
+ui-diagnostico-json .stat .n {
+	font-size: 1.25em;
+	font-weight: 700;
+	color: var(--diag-text);
+}
+
+ui-diagnostico-json .stat .l {
+	font-size: 0.78em;
+	color: var(--diag-muted);
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+ui-diagnostico-json .warn-box {
+	border-left: 3px solid var(--diag-warn);
+	background: var(--diag-panel);
+	border-radius: 0 6px 6px 0;
+	padding: 10px 14px;
+	margin-bottom: 10px;
+	font-size: 0.9em;
+	color: var(--diag-muted);
+}
+
+ui-diagnostico-json .warn-box b {
+	color: var(--diag-warn);
+}

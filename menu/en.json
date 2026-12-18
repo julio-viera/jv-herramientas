@@ -23,7 +23,7 @@
 				},
 				{
 					"id": "json-visor",
-					"nombre": "Visor JSON",
+					"nombre": "JSON Viewer",
 					"accion": "#json-visor"
 				}
 			]

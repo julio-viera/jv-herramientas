@@ -6,32 +6,16 @@ import { Conector } from "./Conector.js"
 import { AlmacenajeLocal } from "./AlmacenajeLocal.js"
 import { MenuUI } from "./componente/menu/js/MenuUI.js"
 import { MensajeUI } from "./componente/mensaje/js/MensajeUI.js"
-import { PanelAyuda } from "./componente/panel_ayuda/js/PanelAyuda.js"
 import { PopUp } from "./componente/popup/js/PopUp.js"
 import { PantallaCarga } from "./componente/pantalla_carga/js/PantallaCarga.js"
 import { PantallaSinContenido } from "./componente/pantalla_sin_contenido/js/PantallaSinContenido.js"
-import { AreaTexto } from "./componente/areatexto/js/AreaTexto.js"
-import { VisorDoc } from "./componente/visor_doc/js/VisorDoc.js"
-import { CargadorDeArchivos } from "./componente/cargador_de_archivos/js/CargadorDeArchivos.js"
+import "./componente/areatexto/js/AreaTexto.js"
+import "./componente/visor_doc/js/VisorDoc.js"
+import "./componente/cargador_de_archivos/js/CargadorDeArchivos.js"
 
 window.addEventListener("load", () => {
 	window.App = new App()
 })
-
-export class Organizacion {
-	nombre = ""
-	logo = ""
-	uuid = ""
-}
-
-export class Usuario {
-	token = ""
-	uuid = ""
-	nombre = ""
-	avatar = ""
-	organizacion = null
-	permisos = {}
-}
 
 export class App {
 	static _instancia
@@ -53,10 +37,6 @@ export class App {
 		this.cargarIconos = this.cargarIconos.bind(this)
 		this.cargarIdioma = this.cargarIdioma.bind(this)
 		this.cargarMenu = this.cargarMenu.bind(this)
-		this.iniciarUsuario = this.iniciarUsuario.bind(this)
-		this.salir = this.salir.bind(this)
-		this.presentarUsuario = this.presentarUsuario.bind(this)
-		this.comprobarMensaje = this.comprobarMensaje.bind(this)
 		this.infoApp = this.infoApp.bind(this)
 
 		this.main = document.getElementsByTagName("main")[0]
@@ -78,30 +58,13 @@ export class App {
 		this.ui_msj = new MensajeUI()
 		this.main.appendChild(this.ui_msj)
 
-		this.ui_ayuda = new PanelAyuda()
-		this.main.appendChild(this.ui_ayuda)
-		this.btn_ayuda = document.getElementById("btn-ayuda")
-		if (this.btn_ayuda) {
-			this.btn_ayuda.onclick = (e) => {
-
-				if(this.ui_ayuda.abierto){
-					this.ui_ayuda.cerrar()
-					return
-				}
-
-				if (this.modulo_actual) {
-					this.ui_ayuda.cargar(this.modulo_actual.rutaAyuda())
-				}
-			}
-		}
-
 		this.caja_menu = document.getElementById("caja-menu")
 		this.menu = new MenuUI()
 		this.caja_menu.appendChild(this.menu)
 
 		this.btn_menu_mobile = document.getElementById("btn-menu-mobile")
 		if (this.btn_menu_mobile) {
-			this.btn_menu_mobile.onclick = (e) => {
+			this.btn_menu_mobile.onclick = () => {
 				this.btn_menu_mobile.classList.toggle("desplegado")
 				this.caja_menu.classList.toggle("abierto")
 			}
@@ -110,18 +73,12 @@ export class App {
 		this.app_configuracion = document.getElementsByTagName('app-configuracion')[0]
 		this.btn_configuracion = document.getElementById('btn-menu-configuracion')
 		if(this.btn_configuracion && this.app_configuracion){
-			this.btn_configuracion.onclick = (e) => {
+			this.btn_configuracion.onclick = () => {
 				this.app_configuracion.abrir()
 			}
 		}
 
-		this.conector = new Conector({ ruta_base: '' })
-		this.token = this.almacenaje.obtener("access-token")
-		this.usuario = null
-
-		if (this.token) {
-			this.conector.agregarCabecera('Authorization', "Bearer " + this.token)
-		}
+		this.conector = new Conector({ ruta_base: '', app_ref: this })
 
 		window.addEventListener("hashchange", this.navegarHash)
 		window.addEventListener("beforeunload", this.comprobarCierre)
@@ -154,10 +111,10 @@ export class App {
 		this.configuracion = this.app_configuracion.configuracion
 
 		for(const app_nombre of this.main.querySelectorAll('[app_nombre]')){
-			app_nombre.innerHTML = this.configuracion.app.nombre
+			app_nombre.textContent = this.configuracion.app.nombre
 		}
 		for(const app_version of this.main.querySelectorAll('[app_version]')){
-			app_version.innerHTML = this.configuracion.app.version
+			app_version.textContent = this.configuracion.app.version
 		}
 
 		this.contenido_modulo_no_existe.idioma = this.configuracion.ui.idioma
@@ -188,32 +145,16 @@ export class App {
 		}
 
 		this.cargarIconos()
-		this._carga_timeout_id = setTimeout(this.comprobarCarga, 10)
 	}
 	comprobarCarga() {
-		let cargado = true
 		for (const estado in this.estado_carga) {
-			if (!this.estado_carga[estado]) {
-				cargado = false
-				break
-			}
+			if (!this.estado_carga[estado]) return
 		}
 
-		if (cargado) {
-
-			if(this._carga_timeout_id){
-				clearTimeout(this._carga_timeout_id)
-				this._carga_timeout_id = null
-			}
-
-			this.navegarHash()
-			this.pantalla_carga.mensaje = this._("Carga completada.")
-			this.pantalla_carga.porcentaje_carga = 100
-			this.pantalla_carga.ocultar()
-		}
-		else {
-			this._carga_timeout_id = setTimeout(this.comprobarCarga, 10)
-		}
+		this.navegarHash()
+		this.pantalla_carga.mensaje = this._("Carga completada.")
+		this.pantalla_carga.porcentaje_carga = 100
+		this.pantalla_carga.ocultar()
 	}
 
 	navegarHash(e) {
@@ -229,7 +170,6 @@ export class App {
 			}
 
 			this.modulo_id = hash
-			if(this.ui_ayuda) this.ui_ayuda.cerrar()
 
 			this.btn_menu_mobile.classList.remove("desplegado")
 			this.caja_menu.classList.remove("abierto")
@@ -255,11 +195,18 @@ export class App {
 
 		if (this.modulo_actual.descargar) {
 			this.modulo_actual.descargar()
-			this.modulo_actual.remove()
 		}
+		this.modulo_actual.remove()
+		this.modulo_actual = null
 	}
 
 	cargarModulo(modulo_id) {
+		if (!/^[a-z0-9-]+$/i.test(modulo_id)) {
+			this.descargarModuloActual()
+			this.contenido_modulo_no_existe.mostrar()
+			Util.ocultar(this.contenido_transicion)
+			return
+		}
 
 		Util.mostrar(this.contenido_transicion, "flex")
 		this.contenido_modulo_no_existe.ocultar()
@@ -362,7 +309,10 @@ export class App {
 			.then(res => res.json())
 			.then((json) => {
 
-				if(this.menu.cargarJson(json, this.icono.menu)) this.estado_carga.menu = true
+				if(this.menu.cargarJson(json, this.icono.menu)) {
+					this.estado_carga.menu = true
+					this.comprobarCarga()
+				}
 				else this.mensaje = this._('No se puede cargar:') + " Menu."
 
 			})
@@ -372,89 +322,20 @@ export class App {
 			})
 	}
 
-	iniciarUsuario() {
-		const usuario = this.almacenaje.obtener("usuario")
-
-		if (usuario) {
-			try {
-				usuario = atob(usuario)
-				usuario = JSON.parse(usuario)
-
-				this.usuario = new Usuario()
-				this.usuario.nombre = usuario.nombre
-				this.usuario.uuid = usuario.uuid
-				this.usuario.token = usuario.token
-				this.usuario.avatar = usuario.avatar
-				this.usuario.permisos = usuario.permisos
-
-				this.usuario.organizacion = new Organizacion()
-				this.usuario.organizacion.nombre = usuario.organizacion.nombre
-				this.usuario.organizacion.logo = usuario.organizacion.logo
-				this.usuario.organizacion.uuid = usuario.organizacion.uuid
-			} catch (er) {
-				console.error(er)
-			}
-		}
-
-		this.presentarUsuario()
-	}
-
-	salir() {
-		this.almacenaje.borrar("access-token")
-		this.almacenaje.borrar("usuario")
-		location.href = "/ingresar"
-	}
-
-	presentarUsuario() {
-		if (this.usuario && this.usuario.nick) {
-			Util.ocultar("#no-logueado1")
-			Util.mostrar("#logueado1")
-			Util.mostrar("#logueado2")
-			Util.mostrar("#logueado3")
-
-			const nombre = document.getElementById("nombre-usuario")
-			if (nombre) nombre.innerHTML = this.usuario.nick
-
-			const nombre2 = document.getElementById("nombre-usuario-2")
-			if (nombre2) nombre2.innerHTML = this.usuario.nick
-
-			if (this.usuario.foto) {
-				const foto = document.getElementById("foto-usuario")
-				if (foto) foto.src = this.usuario.foto
-				const foto2 = document.getElementById("foto-usuario-2")
-				if (foto2) foto2.src = this.usuario.foto
-				const foto3 = document.getElementById("foto-usuario-3")
-				if (foto3) foto3.src = this.usuario.foto
-			}
-
-			this.ponerNotificacionesSinLeer(this.usuario.notificaciones_sin_leer)
-		} else {
-			Util.mostrar("#no-logueado1")
-			Util.ocultar("#logueado1")
-			Util.ocultar("#logueado2")
-			Util.ocultar("#logueado3")
-		}
-	}
-
-	comprobarMensaje() {
-		const mensaje = Util.obtenerCookie("mensaje")
-		if (mensaje) {
-			this.mensaje = mensaje
-		}
-	}
-
 	infoApp(){
-		const popop = new PopUp({
+		const esc = Util.escaparHTML
+		const app = this.configuracion.app
+		new PopUp({
 			id: 'ui-popop-defecto',
 			modo: 'info',
-			titulo: '<h1>' + this.configuracion.app.nombre + '</h1>',
+			titulo: '<h1>' + esc(app.nombre) + '</h1>',
 			html: '<div><center>' +
-			'<img class="logo-mediano" src="' + this.configuracion.app.logos.mediano + '"/><br /><br />' +
-			'<p><b>' + this.configuracion.app.nombre + '</b></p>' +
-			'<p>Versión: ' + this.configuracion.app.version + '</p>' +
-			'<p><b>Autor: ' + this.configuracion.app.autor + '</b></p>' +
-			'<p>Licencia: ' + this.configuracion.app.licencia + '</p>' +
-			(this.configuracion.app.contacto ? '<p>Contacto: ' + this.configuracion.app.contacto + '</p>' : '') +
+			'<img class="logo-mediano" src="' + esc(app.logos.mediano) + '" alt="Logo"/><br /><br />' +
+			'<p><b>' + esc(app.nombre) + '</b></p>' +
+			'<p>' + esc(this._('Versión')) + ': ' + esc(app.version) + '</p>' +
+			'<p><b>' + esc(this._('Autor')) + ': ' + esc(app.autor) + '</b></p>' +
+			'<p>' + esc(this._('Licencia')) + ': ' + esc(app.licencia) + '</p>' +
+			(app.contacto ? '<p>' + esc(this._('Contacto')) + ': ' + esc(app.contacto) + '</p>' : '') +
 			'</center></div>'
 		})
 	}

@@ -69,12 +69,16 @@ export default class CodigosQR extends Modulo {
     );
 
     this.qr_listado_camaras.innerHTML = ''
-		QrScanner.listCameras(true).then(lista => lista.forEach(camara => {
+		QrScanner.listCameras(true)
+			.then(lista => lista.forEach(camara => {
 				const op = document.createElement('option')
 				op.value = camara.id
 				op.text = camara.label
 				this.qr_listado_camaras.add(op)
-		}));
+			}))
+			.catch(er => {
+				console.error(er)
+			});
 
 		this.qr_listado_camaras.onchange = this.seleccionarCamara
 
@@ -116,11 +120,17 @@ export default class CodigosQR extends Modulo {
 
   iniciarCamara(){
   	this.qr_scanner.start()
-   	this.util.ocultar(this.qr_iniciar_camara)
-   	this.util.mostrar(this.qr_parar_camara)
+  		.then(() => {
+  			this.util.ocultar(this.qr_iniciar_camara)
+  			this.util.mostrar(this.qr_parar_camara)
+  		})
+  		.catch(er => {
+  			console.error(er)
+  			this.mensaje = this._('No se puede acceder a la Camara.')
+  		})
   }
   detenerCamara(){
-  	this.qr_scanner.stop()
+  	if (this.qr_scanner) this.qr_scanner.stop()
   	this.util.mostrar(this.qr_iniciar_camara)
   	this.util.ocultar(this.qr_parar_camara)
   }
@@ -143,9 +153,9 @@ export default class CodigosQR extends Modulo {
 
   seleccionarCamara(e)
   {
-   	if(!this.qr_listado_camaras.value) return
+   	if(!this.qr_listado_camaras.value || !this.qr_scanner) return
 
-	    QrScanner.setCamera(this.qr_listado_camaras.value)
+	    this.qr_scanner.setCamera(this.qr_listado_camaras.value)
   }
 
 	descargar() {

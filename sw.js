@@ -1,111 +1,99 @@
-
 const log = false
-const version = 17
-const nombre_cache = 'app-cache'
-
+const version = 18
+const nombre_cache = `app-cache-v${version}`
 
 self.addEventListener("install", event => {
-	if (log) console.log(`[Service Worker]  Instalando. v${version}`)
+	if (log) console.log(`[Service Worker] Instalando. v${version}`)
 
 	event.waitUntil(
-		caches.open(nombre_cache)
-
-			.then(async (cache) => {
-
-				let respuesta
-
-				if (log) console.log(`([Service Worker]  cache: ${nombre_cache}`)
-
-				const precachear = await fetch('sw_cache_rutas.json')
+		(async () => {
+			try {
+				const cache = await caches.open(nombre_cache)
+				const precachear = await fetch('sw_cache_rutas.json', { cache: 'no-store' })
 					.then(res => res.json())
-					.then(json => {
-						return json.rutas
-					})
+					.then(json => json.rutas ?? [])
 					.catch(er => {
 						console.error(er)
-						if(log) console.log(`[Service Worker] No se puede obtener rutas.`)
-						return null
+						return []
 					})
 
-				if (log) console.log(`([Service Worker]  Rutas de Cache:`, precachear)
-
-
-				if (log) console.log(`[Service Worker]  Borra caches viejos deprecados.`)
-
-				cache.keys().then((keys) => {
-					keys.forEach((request, index, array) => {
-
+				const keys = await cache.keys()
+				await Promise.all(
+					keys.map((request) => {
 						const url = new URL(request.url)
-
-						if (log) console.log(`[Service Worker] Comprueba cache en precarga: ${url.pathname}`)
-
-						if (!precachear.includes(url.pathname)) {
-							if (log) console.log(`[Service Worker] Borra cache en precarga: ${url.pathname}`)
-							cache.delete(request)
+						const relPath = url.pathname.replace(/^\//, '')
+						if (!precachear.includes(relPath) && !precachear.includes(url.pathname)) {
+							return cache.delete(request)
 						}
+						return Promise.resolve()
 					})
-				})
-
+				)
 
 				try {
-					respuesta = await cache.addAll(precachear)
-					if (log) console.log(`[Service Worker]  Instalando. v${version}`)
-				}
-				catch (err) {
+					await cache.addAll(precachear)
+				} catch (err) {
 					console.error('[Service Worker] Error en la precarga cache.addAll')
-					for (let item of precachear) {
+					for (const item of precachear) {
 						try {
-							respuesta = await cache.add(item)
-						}
-						catch (err) {
-							console.error('[Service Worker] Error en la precarga de cache: ', item)
+							await cache.add(item)
+						} catch (eItem) {
+							console.error('[Service Worker] Error en la precarga de cache:', item)
 						}
 					}
 				}
-
-				return respuesta
-			})
-			.catch(er => {
+			} catch (er) {
 				console.error(er)
-			})
-
+			}
+		})()
 	)
-
 })
 
 self.addEventListener("activate", event => {
-	if (log) console.log(`[Service Worker]  Activado. v${version}`)
-})
+	if (log) console.log(`[Service Worker] Activado. v${version}`)
 
-
-self.addEventListener('fetch', e => {
-
-	e.respondWith(
-
+	event.waitUntil(
 		(async () => {
-
-			if (log) console.log(`[Service Worker] Pedido: ${e.request.url}`)
-
-			const r = await caches.match(e.request)
-
-			if (r) {
-				if (log) console.log(`[Service Worker] Devuelve de cache: ${e.request.url}`)
-				return r
-			}
-
-			if (log) console.log(`[Service Worker] Pide a la red: ${e.request.url}`)
-			const response = await fetch(e.request)
-
-			return response
-		})(),
-
+			const keys = await caches.keys()
+			await Promise.all(
+				keys
+					.filter(key => key !== nombre_cache)
+					.map(key => caches.delete(key))
+			)
+			await self.clients.claim()
+		})()
 	)
-
 })
 
+self.addEventListener('fetch', event => {
+	if (event.request.method !== 'GET') return
+
+	const url = new URL(event.request.url)
+	if (url.origin !== self.location.origin) return
+
+	event.respondWith(
+		(async () => {
+			try {
+				const response = await fetch(event.request)
+				if (response && response.ok) {
+					const cache = await caches.open(nombre_cache)
+					cache.put(event.request, response.clone())
+				}
+				return response
+			} catch (err) {
+				const cached = await caches.match(event.request)
+				if (cached) return cached
+				if (event.request.mode === 'navigate') {
+					const fallback = await caches.match('index.html')
+					if (fallback) return fallback
+				}
+				throw err
+			}
+		})()
+	)
+})
 
 self.addEventListener('message', (e) => {
-	if (log) console.log(`[Service Worker] Mensaje: `, e)
+	if (log) console.log(`[Service Worker] Mensaje:`, e)
 
 	if (e.data === 'SW_SKIP_WAITING') {
 		self.skipWaiting()

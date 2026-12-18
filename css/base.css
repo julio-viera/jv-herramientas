@@ -181,7 +181,14 @@ html {
 	box-sizing: border-box;
 	word-wrap: break-word;
 	font-family: sans-serif;
-	transition: all 0.15s;
+}
+
+.btn,
+.control,
+.menu-item,
+.menu-titulo,
+a {
+	transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
 
 *::placeholder {
@@ -194,7 +201,9 @@ html {
 	border-color: var(--br-error) !important;
 }
 
-*:invalid {
+input:invalid,
+textarea:invalid,
+select:invalid {
 	background-color: var(--bg-error) !important;
 	color: var(--fc-error) !important;
 	border-color: var(--br-error) !important;
@@ -500,13 +509,11 @@ audio:not([controls]) {
 .btn:hover {
 	color: var(--fc-btn-activo);
 	background-color: var(--bg-btn-activo);
-	transform: scale(1.1);
 }
 
 .btn:visited:hover {
 	color: var(--fc-btn-activo);
 	background-color: var(--bg-btn-activo);
-	transform: scale(1.1);
 }
 
 .btn-cruz {
@@ -930,10 +937,6 @@ app-configuracion{
 
 	.modulo-componente{
 		padding: 0.1em;
-	}
-	.grilla-c1{
-		gap: 0.3em;
-		margin: 0.4em auto;
 	}
 	.grilla-c1{
 		gap: 0.3em;

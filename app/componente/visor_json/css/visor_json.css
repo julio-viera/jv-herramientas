@@ -177,7 +177,7 @@ ui-visor-json button:hover{
 	border-color:var(--j-v-btn-br-2);
 	background:var(--j-v-btn-bg-2);
 }
-ui-visor-json button:activo{ transform: translateY(1px); }
+ui-visor-json button:active{ transform: translateY(1px); }
 ui-visor-json button.icono{ padding:7px 9px; }
 
 
@@ -278,7 +278,7 @@ ui-visor-json  .btn_vistas.activo{
     background: linear-gradient(135deg, var(--j-v-resaltado), var(--j-v-resaltado-3));
     color:var(--j-v-fn); font-weight:600;
   }
-ui-visor-json  .btn_vistas.activo:hover{ background: linear-gradient(135deg, var(--j-v-resaltado), , var(--j-v-resaltado-2)); }
+ui-visor-json  .btn_vistas.activo:hover{ background: linear-gradient(135deg, var(--j-v-resaltado), var(--j-v-resaltado-2)); }
 
 ui-visor-json  .cont_arbol{
     flex:1; overflow:auto; background: var(--j-v-bg-1);

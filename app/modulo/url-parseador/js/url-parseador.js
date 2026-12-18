@@ -12,9 +12,6 @@ export default class URLParseador extends Modulo {
 		this.descargar = this.descargar.bind(this)
 		this.tomaUI = this.tomaUI.bind(this)
 		this.procesar = this.procesar.bind(this)
-
-		this.pegarEntrada = this.pegarEntrada.bind(this)
-		this.copiarEntrada = this.copiarEntrada.bind(this)
 		this.limpiarEntrada = this.limpiarEntrada.bind(this)
 
 		this._cargado = false
@@ -52,11 +49,23 @@ export default class URLParseador extends Modulo {
 		this.url_parametros = this.querySelector('[modulo-elemento="url-parametros"]')
 		this.url_parametros_desplegados = this.querySelector('[modulo-elemento="url-parametros-desplegados"]')
 
-		this.btn_url_pegar.onclick = this.pegarEntrada
-		this.btn_url_copiar.onclick = this.copiarEntrada
+		this.btn_url_pegar.onclick = () => { this.pegarDelPortapapeles(this.url_entrada) }
+		this.btn_url_copiar.onclick = () => { this.copiarAlPortapapeles(this.url_entrada) }
 		this.btn_url_limpiar.onclick = this.limpiarEntrada
 
 		this.url_entrada.addEventListener('change', this.procesar)
+		this.url_entrada.addEventListener('input', this.procesar)
+	}
+
+	_limpiarSalida(){
+		this.url_protocolo.textContent = ''
+		this.url_usuario.textContent = ''
+		this.url_clave.textContent = ''
+		this.url_host.textContent = ''
+		this.url_puerto.textContent = ''
+		this.url_ruta.textContent = ''
+		this.url_parametros.textContent = ''
+		this.url_parametros_desplegados.innerHTML = ''
 	}
 
 	procesar(){
@@ -64,6 +73,8 @@ export default class URLParseador extends Modulo {
 		const entrada = this.url_entrada.value.trim()
 
 		if(!entrada){
+			this._limpiarSalida()
+			this.mensaje = ''
 			return
 		}
 
@@ -71,18 +82,19 @@ export default class URLParseador extends Modulo {
 			this._url = new URL(entrada)
 		}
 		catch(er){
-			console.error(er)
+			this._limpiarSalida()
 			this.mensaje = this._('La URL no es válida.')
 			return
 		}
 
-		this.url_protocolo.innerHTML = this._url.protocol
-		this.url_usuario.innerHTML = this._url.username
-		this.url_clave.innerHTML = this._url.password
-		this.url_host.innerHTML = this._url.hostname
-		this.url_puerto.innerHTML = this._url.port
-		this.url_ruta.innerHTML = this._url.pathname
-		this.url_parametros.innerHTML = this._url.search
+		this.mensaje = ''
+		this.url_protocolo.textContent = this._url.protocol
+		this.url_usuario.textContent = this._url.username
+		this.url_clave.textContent = this._url.password
+		this.url_host.textContent = this._url.hostname
+		this.url_puerto.textContent = this._url.port
+		this.url_ruta.textContent = this._url.pathname
+		this.url_parametros.textContent = this._url.search
 
 		let iter = 0;
 		const listado = this.crear('div', {class: 'listado-v'})
@@ -99,7 +111,7 @@ export default class URLParseador extends Modulo {
 			let clase = iter++ % 2 == 0 ? 'par' : 'impar';
 			const fila = this.crear('div', {class: 'grilla-c3 pd-1 ' + clase}, [
 				this.crear('div', {}, nombre),
-				this.crear('div', {}, decodeURIComponent(valor))
+				this.crear('div', {}, valor)
 			])
 
 			listado.appendChild(fila)
@@ -109,37 +121,9 @@ export default class URLParseador extends Modulo {
 
 	}
 
-
-	pegarEntrada(e){
-  	navigator.clipboard.readText()
-    .then((datos) => {
-    	//this.mensaje = this._('Pegado');
-     	this.url_entrada.value = datos
-      this.url_entrada.dispatchEvent(new Event('change'))
-    })
-    .catch(er => {
-   		console.error(er)
-      this.mensaje = this._('Imposible realizar la acción.')
-    })
-
-  }
-
-  copiarEntrada(e){
- 		if(!this.url_entrada.value) return
-
-  	navigator.clipboard.writeText(this.url_entrada.value)
-   	.then(() => {
-   		//this.mensaje = this._('Copiado');
-    })
-    .catch(er => {
-  		console.error(er)
-     	this.mensaje = this._('Imposible realizar la acción.')
-    })
-
-  }
-
-	limpiarEntrada(e) {
+	limpiarEntrada() {
 		this.url_entrada.value = ''
+		this._limpiarSalida()
 		this.mensaje = ''
 	}
 

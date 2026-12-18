@@ -14,9 +14,6 @@ export default class ClavesBcrypt extends Modulo {
 		this.procesarEncriptar = this.procesarEncriptar.bind(this)
 		this.procesarComparar = this.procesarComparar.bind(this)
 
-		this.pegar = this.pegar.bind(this)
-		this.copiar = this.copiar.bind(this)
-
 		this._cargado = false
 	}
 
@@ -52,10 +49,10 @@ export default class ClavesBcrypt extends Modulo {
 		this.comparar_texto.onchange = this.procesarComparar
 		this.comparar_bcrypt.onchange = this.procesarComparar
 
-		this.btn_entrada_pegar.onclick = () => { this.pegar(this.entrada) }
-		this.btn_salida_copiar.onclick = () => { this.copiar(this.salida) }
-		this.btn_comparar_texto_pegar.onclick = () => { this.pegar(this.comparar_texto) }
-		this.btn_comparar_bcrypt_pegar.onclick = () => { this.pegar(this.comparar_bcrypt) }
+		this.btn_entrada_pegar.onclick = () => { this.pegarDelPortapapeles(this.entrada) }
+		this.btn_salida_copiar.onclick = () => { this.copiarAlPortapapeles(this.salida) }
+		this.btn_comparar_texto_pegar.onclick = () => { this.pegarDelPortapapeles(this.comparar_texto) }
+		this.btn_comparar_bcrypt_pegar.onclick = () => { this.pegarDelPortapapeles(this.comparar_bcrypt) }
 
 	}
 
@@ -75,57 +72,30 @@ export default class ClavesBcrypt extends Modulo {
 		const encry = this.comparar_bcrypt.value.trim()
 
 		if(!texto || !encry){
-			this.comparar_resultado.innerHTML = '--'
+			this.comparar_resultado.textContent = '--'
+			this.mensaje = ''
 			return
 		}
 
 		try{
-
+			this.mensaje = ''
 			if(Bcrypt.compare(texto, encry)){
-				this.comparar_resultado.innerHTML = this._('Sí')
+				this.comparar_resultado.textContent = this._('Sí')
 			}
 			else{
-				this.comparar_resultado.innerHTML = this._('No')
+				this.comparar_resultado.textContent = this._('No')
 			}
 		}
 		catch(er){
 			console.error(er)
+			this.comparar_resultado.textContent = '--'
 			if(er.name == 'CryptoAssertError') this.mensaje = this._('Formato no válido.')
-				else this.mensaje = this._('Imposible realizar la acción.')
+			else this.mensaje = this._('Imposible realizar la acción.')
 		}
 
 	}
 
 	descargar() { }
-
-
-	pegar(nodo){
-  	navigator.clipboard.readText()
-    .then((datos) => {
-    	//this.mensaje = this._('Pegado');
-     	nodo.value = datos
-      nodo.dispatchEvent(new Event('change'))
-    })
-    .catch(er => {
-   		console.error(er)
-      this.mensaje = this._('Imposible realizar la acción.')
-    })
-
-  }
-
-  copiar(nodo){
- 		if(!nodo.value) return
-
-  	navigator.clipboard.writeText(nodo.value)
-   	.then(() => {
-   		//this.mensaje = this._('Copiado');
-    })
-    .catch(er => {
-  		console.error(er)
-     	this.mensaje = this._('Imposible realizar la acción.')
-    })
-
-  }
 }
 
 customElements.define("ui-claves-bcrypt", ClavesBcrypt)

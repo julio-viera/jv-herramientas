@@ -387,7 +387,7 @@ export class Util
 			return null
 		}
 
-		const data = atob(base64);
+		const data = atob(base64.replace(/\s+/g, ''));
 		const uInt8Array = new Uint8Array(data.length);
 
 		for (let i = 0; i < data.length; i++) {
@@ -403,8 +403,55 @@ export class Util
 		return null
 	}
 	static escaparHTML(cadena){
-	  return cadena.replace(/[\x26\x0A\x3c\x3e\x22\x27]/g, function(r) {
+	  return String(cadena).replace(/[\x26\x0A\x3c\x3e\x22\x27]/g, function(r) {
 				return "&#" + r.charCodeAt(0) + ";";
 	  });
+	}
+
+	static escaparRegExp(cadena){
+		return String(cadena).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	}
+
+	static async copiarPortapapeles(texto){
+		if(!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function'){
+			throw new Error('Clipboard API no disponible');
+		}
+		await navigator.clipboard.writeText(String(texto));
+		return true;
+	}
+
+	static async pegarPortapapeles(){
+		if(!navigator.clipboard || typeof navigator.clipboard.readText !== 'function'){
+			throw new Error('Clipboard API no disponible');
+		}
+		return await navigator.clipboard.readText();
+	}
+
+	static codificarBase64UTF8(texto){
+		const bytes = new TextEncoder().encode(String(texto));
+		let bin = '';
+		for(let i = 0; i < bytes.length; i++){
+			bin += String.fromCharCode(bytes[i]);
+		}
+		return btoa(bin);
+	}
+
+	static decodificarBase64UTF8(base64, { fatal = false } = {}){
+		const limpio = String(base64).replace(/\s+/g, '');
+		const bin = atob(limpio);
+		const bytes = new Uint8Array(bin.length);
+		for(let i = 0; i < bin.length; i++){
+			bytes[i] = bin.charCodeAt(i);
+		}
+		return new TextDecoder('utf-8', { fatal }).decode(bytes);
+	}
+
+	static decodificarBase64UrlUTF8(base64url){
+		let b64 = String(base64url).trim().replace(/-/g, '+').replace(/_/g, '/');
+		const resto = b64.length % 4;
+		if(resto === 2) b64 += '==';
+		else if(resto === 3) b64 += '=';
+		else if(resto === 1) throw new DOMException('Base64URL inválido', 'InvalidCharacterError');
+		return Util.decodificarBase64UTF8(b64);
 	}
 }

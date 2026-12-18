@@ -18,6 +18,7 @@ export class VisorDoc extends Componente {
 		this._abierto = false;
 		this._construido = false;
 		this._cargando_archivo = false;
+		this._blob_url = null;
 	}
 
 	connectedCallback() {
@@ -27,6 +28,10 @@ export class VisorDoc extends Componente {
 	}
 
 	disconnectedCallback() {
+		if (this._blob_url) {
+			URL.revokeObjectURL(this._blob_url)
+			this._blob_url = null
+		}
 		super.disconnectedCallback()
 	}
 
@@ -76,11 +81,11 @@ export class VisorDoc extends Componente {
 		else this.props.colapsar_linea = false
 
 
-		this.btn_maximizar = this.crear("div", { class: "visordoc-btn", title: this._('Maximizar')}, this.crearDeCadena(this._iconos('ui').maximizar))
-		this.btn_copiar_texto = this.crear("div", { class: "visordoc-btn", title: this._('Copiar')}, this.crearDeCadena(this._iconos('ui').copiar))
-		this.btn_pegar_texto = this.crear("div", { class: "visordoc-btn", title: this._('Pegar')}, this.crearDeCadena(this._iconos('ui').pegar))
-		this.btn_limpiar_texto = this.crear("div", { class: "visordoc-btn", title: this._('Limpiar')}, this.crearDeCadena(this._iconos('ui').limpiar))
-		this.btn_descargar_texto = this.crear("a", { class: "visordoc-btn", title: this._('Descargar')}, this.crearDeCadena(this._iconos('ui').descargar))
+		this.btn_maximizar = this.crear("button", { type: "button", class: "visordoc-btn", title: this._('Maximizar'), "aria-label": this._('Maximizar')}, this.crearDeCadena(this._iconos('ui').maximizar))
+		this.btn_copiar_texto = this.crear("button", { type: "button", class: "visordoc-btn", title: this._('Copiar'), "aria-label": this._('Copiar')}, this.crearDeCadena(this._iconos('ui').copiar))
+		this.btn_pegar_texto = this.crear("button", { type: "button", class: "visordoc-btn", title: this._('Pegar'), "aria-label": this._('Pegar')}, this.crearDeCadena(this._iconos('ui').pegar))
+		this.btn_limpiar_texto = this.crear("button", { type: "button", class: "visordoc-btn", title: this._('Limpiar'), "aria-label": this._('Limpiar')}, this.crearDeCadena(this._iconos('ui').limpiar))
+		this.btn_descargar_texto = this.crear("a", { class: "visordoc-btn", title: this._('Descargar'), "aria-label": this._('Descargar')}, this.crearDeCadena(this._iconos('ui').descargar))
 		this.range_tamanio_texto = this.crear("input", { class: "range-vertical", type: "range", min: 0.5, max: 2.0, step: 0.1, value: 1.0})
 		this._mensaje_estado = this.crear("div", { class: "visordoc-mensaje" }, '')
 		this._estadisticas = this.crear("div", { class: "visordoc-estadisticas" }, '')
@@ -184,10 +189,14 @@ export class VisorDoc extends Componente {
 
 		this.mensajeEstado = ''
 
-		const mime_type = 'text/plain'
+		if (this._blob_url) {
+			URL.revokeObjectURL(this._blob_url)
+			this._blob_url = null
+		}
 		const data = this.texto
-		const blob = new Blob([data], { type: mime_type })
-		this.btn_descargar_texto.setAttribute('href', URL.createObjectURL(blob))
+		const blob = new Blob([data], { type: 'text/plain' })
+		this._blob_url = URL.createObjectURL(blob)
+		this.btn_descargar_texto.setAttribute('href', this._blob_url)
 		this.btn_descargar_texto.setAttribute('download', this.archivo_descargar + '.txt')
 
 		const ev = new Event('VisorDocCambio');
@@ -201,14 +210,17 @@ export class VisorDoc extends Componente {
 		if(!this.props.mostrar_estadisticas) return
 
 		const sin_espacios = this.texto.trim()
-		if(sin_espacios == '') return
+		if(sin_espacios == '') {
+			this._estadisticas.textContent = ''
+			return
+		}
 
 		const palabras = sin_espacios.split(/\s+/).length
 		const lineas = this.texto.split(/\n/).length
 		const caracteres = this.texto.length
 		const encoder = new TextEncoder();
-    const byteArray = encoder.encode(this.texto);
-    const bytes = byteArray.length;
+		const byteArray = encoder.encode(this.texto);
+		const bytes = byteArray.length;
 		const bk = bytes / 1024;
 		const bm = bytes / 1024 / 1024;
 
@@ -217,7 +229,7 @@ export class VisorDoc extends Componente {
 		est += this._('Cantidad de lineas') + " " + lineas + " | "
 		est += this._('Peso') + " " + bk.toFixed(2) + "KB " + (bm > 1.0 ? bm.toFixed(4) + "MB" : '')
 
-		this._estadisticas.innerHTML = est
+		this._estadisticas.textContent = est
 	}
 
 	ponerTamanioFuente(tamanio){
@@ -226,51 +238,35 @@ export class VisorDoc extends Componente {
 
 
 	pegarTexto(){
-  	navigator.clipboard.readText()
-    .then((datos) => {
-    	this.mensajeEstado = this._('Pegado');
-     	this.texto = datos
-    })
-    .catch(er => {
-   		console.error(er)
-      this.mensajeEstado = this._('Imposible realizar la acción.')
-    })
+		this.pegarDelPortapapeles(this, {
+			notificar: (m) => { this.mensajeEstado = m }
+		})
+	}
 
-  }
-
-  copiarTexto(){
-
-   	var t = '';
+	copiarTexto(){
+		let t = '';
 		if (window.getSelection) {
-	    t = window.getSelection().toString();
+			t = window.getSelection().toString();
 		} else if (document.getSelection) {
-	    t = document.getSelection().toString();
+			t = document.getSelection().toString();
 		} else if (document.selection) {
-	    t = document.selection.createRange().text;
+			t = document.selection.createRange().text;
 		}
 
 		if(!t) t = this.texto;
-
 		if (!t) return;
 
-  	navigator.clipboard.writeText(t)
-   	.then(() => {
-   		this.mensajeEstado = this._('Copiado');
-    })
-    .catch(er => {
-  		console.error(er)
-     	this.mensajeEstado = this._('Imposible realizar la acción.')
-    })
+		this.copiarAlPortapapeles(t, {
+			notificar: (m) => { this.mensajeEstado = m }
+		})
+	}
 
-  }
-
-  limpiarTexto(){
-		this.mensajeEstado = ''
-  	this.texto = ''
- 		const ev = new Event('VisorDocLimpio');
+	limpiarTexto(){
+		this.texto = ''
+		const ev = new Event('VisorDocLimpio');
 		ev.visordoc = this;
 		this.dispatchEvent(ev);
-  }
+	}
 }
 
 customElements.define("ui-visor-doc", VisorDoc)

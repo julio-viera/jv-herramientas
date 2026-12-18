@@ -16,13 +16,18 @@ export default class Base64Decodificar extends Modulo {
 		this.crearVistaPrevia = this.crearVistaPrevia.bind(this)
 
 		this._cargado = false;
+		this._object_url_vista = null;
+		this._object_url_descarga = null;
 	}
 
 	connectedCallback() {
 		super.connectedCallback();
 	}
 
-	disconnectedCallback() { }
+	disconnectedCallback() {
+		this._limpiarObjectUrls();
+		super.disconnectedCallback();
+	}
 
 	cargar(app_config, opciones) {
 		if (this._cargado) return
@@ -34,7 +39,20 @@ export default class Base64Decodificar extends Modulo {
 		this.addEventListener('ModuloCargado', this.tomaUI)
 	}
 
-	descargar() { }
+	descargar() {
+		this._limpiarObjectUrls();
+	}
+
+	_limpiarObjectUrls() {
+		if (this._object_url_vista) {
+			URL.revokeObjectURL(this._object_url_vista);
+			this._object_url_vista = null;
+		}
+		if (this._object_url_descarga) {
+			URL.revokeObjectURL(this._object_url_descarga);
+			this._object_url_descarga = null;
+		}
+	}
 
 	tomaUI(){
 
@@ -49,10 +67,16 @@ export default class Base64Decodificar extends Modulo {
 		this.decodificar_panel_contenedor_vista = this.querySelector('[modulo-elemento="decodificar-panel-contenedor-vista"]')
 		this.decodificar_mime_detectado = this.querySelector('[modulo-elemento="decodificar-mime-detectado"]')
 
-		this.decodificar_entrada.addEventListener('VisorDocCambio', this.decodificar)
+		this.decodificar_entrada.addEventListener('AreaTextoCambio', this.decodificar)
+		this.decodificar_entrada.addEventListener('AreaTextoLimpio', () => {
+			this.decodificar_salida.texto = ''
+			this.util.ocultar(this.decodificar_panel_contenedor_vista)
+			this.decodificar_mime_detectado.textContent = ''
+			this.mensaje = ''
+		})
 		this.decodificar_salida.addEventListener('VisorDocLimpio', (e) => {
 			this.util.ocultar(this.decodificar_panel_contenedor_vista)
-			this.decodificar_mime_detectado.innerHTML = ''
+			this.decodificar_mime_detectado.textContent = ''
 		})
 
 		this.decodificar_btn_procesar.onclick = this.decodificar
@@ -60,23 +84,37 @@ export default class Base64Decodificar extends Modulo {
 		this.util.ocultar(this.decodificar_panel_contenedor_vista)
 	}
 
-	decodificar(){
+	_normalizarBase64(raw){
+		const limpio = raw.trim()
+		const match = limpio.match(/^data:([^;]+);base64,(.*)$/is)
+		if (match) return { base64: match[2].replace(/\s+/g, ''), mimeDataUrl: match[1] }
+		return { base64: limpio.replace(/\s+/g, ''), mimeDataUrl: null }
+	}
 
-		if(!this.decodificar_entrada.texto){
+	decodificar(){
+		const texto = this.decodificar_entrada.texto
+		if(!texto.trim()){
+			this.decodificar_salida.texto = ''
+			this.util.ocultar(this.decodificar_panel_contenedor_vista)
+			this.decodificar_mime_detectado.textContent = ''
+			this.mensaje = ''
 			return
 		}
 
 		this.mensaje = this._('Procesando')
 		this.util.ocultar(this.decodificar_panel_contenedor_vista)
-		this.decodificar_mime_detectado.innerHTML = ''
+		this.decodificar_mime_detectado.textContent = ''
 
-		setTimeout(this.decodereal, 100)
-		setTimeout(this.decodevista, 120)
+		setTimeout(() => {
+			this.decodereal()
+			this.decodevista()
+		}, 50)
 	}
 
 	decodereal(){
 		try{
-			this.decodificar_salida.texto = atob(this.decodificar_entrada.texto)
+			const { base64 } = this._normalizarBase64(this.decodificar_entrada.texto)
+			this.decodificar_salida.texto = this.util.decodificarBase64UTF8(base64)
 			this.mensaje = ''
 		}
 		catch(er){
@@ -87,52 +125,54 @@ export default class Base64Decodificar extends Modulo {
 	}
 
 	decodevista(){
-		const mime = this.util.mimeTypeDeBase64(this.decodificar_entrada.texto.substring(0, 100))
+		const { base64, mimeDataUrl } = this._normalizarBase64(this.decodificar_entrada.texto)
+		const mime = mimeDataUrl || this.util.mimeTypeDeBase64(base64.substring(0, 100))
 
-    if(mime){
-    	this.decodificar_mime_detectado.innerHTML = 'MimeType: ' + mime
-
-     	this.crearVistaPrevia(this.decodificar_entrada.texto, mime)
-    }
+		if(mime){
+			this.decodificar_mime_detectado.textContent = 'MimeType: ' + mime
+			this.crearVistaPrevia(base64, mime)
+		}
 	}
 
 	crearVistaPrevia(blob_o_archivo, mime_type){
 
 		this.decodificar_contenedor_vista.innerHTML = ''
-    this.util.ocultar(this.decodificar_panel_contenedor_vista)
-    this.decodificar_link_descarga.setAttribute('href', '')
+		this.util.ocultar(this.decodificar_panel_contenedor_vista)
+		this.decodificar_link_descarga.setAttribute('href', '')
+		this._limpiarObjectUrls()
 
-  	this.vista_previa = null
+		this.vista_previa = null
 
-   	if(!blob_o_archivo || !mime_type) return
+		if(!blob_o_archivo || !mime_type) return
 
-	  if(/^image\/.+$/.test(mime_type)){
+		if(/^image\/.+$/.test(mime_type)){
 			this.vista_previa = this.crear('img', {id: this.id + 'vista-previa', class: 'vista-previa-img'})
-	  }
-	  else if(mime_type == 'application/pdf'){
-	  	this.vista_previa = this.crear('embed', {id: this.id + 'vista-previa', class: 'vista-previa-pdf', type: 'application/pdf', frameBorder: "0", scrolling: "auto"})
-	  }
-	  else if(/^video\/.+$/.test(mime_type)){
+		}
+		else if(mime_type == 'application/pdf'){
+			this.vista_previa = this.crear('embed', {id: this.id + 'vista-previa', class: 'vista-previa-pdf', type: 'application/pdf', frameBorder: "0", scrolling: "auto"})
+		}
+		else if(/^video\/.+$/.test(mime_type)){
 			this.vista_previa = this.crear('video', {id: this.id + 'vista-previa', class: 'vista-previa-video', controls: true})
-	  }
-	  else if(/^audio\/.+$/.test(mime_type)){
+		}
+		else if(/^audio\/.+$/.test(mime_type)){
 			this.vista_previa = this.crear('audio', {id: this.id + 'vista-previa', class: 'vista-previa-audio', controls: true})
-	  }
+		}
 
-	  if(this.vista_previa){
+		if(this.vista_previa){
 			const data = this.util.blobDeBase64(blob_o_archivo, mime_type)
-			const obj_url = URL.createObjectURL( (blob_o_archivo instanceof File) ? blob_o_archivo : data)
+			if(!data) return
+			this._object_url_vista = URL.createObjectURL( (blob_o_archivo instanceof File) ? blob_o_archivo : data)
 
-	    this.vista_previa.src = obj_url
-			this.decodificar_contenedor_vista.innerHTML = ''
+			this.vista_previa.src = this._object_url_vista
 			this.decodificar_contenedor_vista.append(this.vista_previa)
 			this.util.mostrar(this.decodificar_panel_contenedor_vista)
 
-	   	const blob = new Blob([data], { type: mime_type })
-	    this.decodificar_link_descarga.setAttribute('href', URL.createObjectURL(blob))
-	    this.decodificar_link_descarga.setAttribute('download', this._('archivo'))
-	  }
-  }
+			const blob = new Blob([data], { type: mime_type })
+			this._object_url_descarga = URL.createObjectURL(blob)
+			this.decodificar_link_descarga.setAttribute('href', this._object_url_descarga)
+			this.decodificar_link_descarga.setAttribute('download', this._('archivo'))
+		}
+	}
 
 }
 

@@ -17,17 +17,12 @@ export class Conector {
 	}
 
 	async get(uri, cabeceras_extra = {}) {
-		let cab = this.cabeceras ?? {}
-
-		for (const cb in cabeceras_extra) {
-			cab[cb] = cabeceras_extra[cb]
-		}
+		const cab = { ...(this.cabeceras ?? {}), ...cabeceras_extra }
 
 		return fetch(this.ruta_base + uri, { method: 'GET', headers: cab }).then((res) => {
 			if (res.status == 402) {
 				if(this.app){
-					this.app.mensaje = this._("No está logeado.")
-					this.app.salir()
+					this.app.mensaje = this.app._("No está logeado.")
 				}
 				return null
 			}
@@ -36,11 +31,7 @@ export class Conector {
 	}
 
 	async post(uri, datos, cabeceras_extra = {}) {
-		let cab = this.cabeceras ?? {}
-
-		for (const cb in cabeceras_extra) {
-			cab[cb] = cabeceras_extra[cb]
-		}
+		const cab = { ...(this.cabeceras ?? {}), ...cabeceras_extra }
 
 		if (!(datos instanceof FormData)) {
 			datos = this.construirParametros(datos)
@@ -50,8 +41,7 @@ export class Conector {
 		return fetch(this.ruta_base + uri, { method: 'POST', headers: cab, body: datos }).then((res) => {
 			if (res.status == 402) {
 				if(this.app){
-					this.app.mensaje = this._("No está logeado.")
-					this.app.salir()
+					this.app.mensaje = this.app._("No está logeado.")
 				}
 				return null
 			}
@@ -63,11 +53,11 @@ export class Conector {
 		if (datos instanceof FormData) return datos
 
 		if (Array.isArray(datos) || typeof datos === 'object') {
-			let tmp = ''
+			const partes = []
 			for (const k in datos) {
-				tmp += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(datos[k])
+				partes.push(encodeURIComponent(k) + '=' + encodeURIComponent(datos[k]))
 			}
-			datos = tmp
+			return partes.join('&')
 		}
 		return datos;
 	}

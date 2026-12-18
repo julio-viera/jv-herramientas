@@ -61,18 +61,18 @@ export class MenuUIItem extends Componente {
 	}
 
 	cargarUI() {
-		const grupos = this.querySelectorAll(".menu-grupo")
-		for (const grupo of grupos) {
-			grupo.addEventListener("mouseover", (e) => {
-				const items = grupo.querySelector(".menu-items")
-				if (items) items.classList.add("activo")
-			})
+		const grupo = this.querySelector(":scope > .menu-grupo")
+		if (!grupo) return
 
-			grupo.addEventListener("mouseout", (e) => {
-				const items = grupo.querySelector(".menu-items")
-				if (items) items.classList.remove("activo")
-			})
-		}
+		grupo.addEventListener("mouseover", () => {
+			const items = grupo.querySelector(":scope > .menu-items")
+			if (items) items.classList.add("activo")
+		})
+
+		grupo.addEventListener("mouseout", () => {
+			const items = grupo.querySelector(":scope > .menu-items")
+			if (items) items.classList.remove("activo")
+		})
 	}
 }
 

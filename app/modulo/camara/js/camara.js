@@ -20,13 +20,22 @@ export default class CamaraModulo extends Modulo {
 		this.grabacionDetener = this.grabacionDetener.bind(this)
 
 		this._cargado = false
+		this._grabacion_chunks = []
+		this._grabacion_url = null
 	}
 
 	connectedCallback() {
 		super.connectedCallback()
 	}
 
-	disconnectedCallback() { }
+	disconnectedCallback() {
+		this.detenerMedia()
+		if (this._grabacion_url) {
+			URL.revokeObjectURL(this._grabacion_url)
+			this._grabacion_url = null
+		}
+		super.disconnectedCallback()
+	}
 
 	cargar(app_config, opciones) {
 		if (this._cargado){
@@ -153,7 +162,8 @@ export default class CamaraModulo extends Modulo {
        	this.stream = stream
         this.video_camara.srcObject = this.stream
 
-        this.mensaje = this._('Camara transmitiendo.') + ' ' +  this.listado_camaras.options[this.listado_camaras.selectedIndex].text
+        const opcionCamara = this.listado_camaras.options[this.listado_camaras.selectedIndex]
+        this.mensaje = this._('Camara transmitiendo.') + (opcionCamara ? ' ' + opcionCamara.text : '')
 
     		this.util.mostrar(this.btn_detener_camara)
        	this.util.ocultar(this.btn_iniciar_camara)
@@ -194,32 +204,36 @@ export default class CamaraModulo extends Modulo {
 		this.grabacionDetener()
 
 		this.stream.getTracks().forEach((track) => {
-			//console.log('Track de stream', track)
-      if (track.readyState == 'live') {
-          track.stop();
-      }
-    })
+			if (track.readyState == 'live') {
+				track.stop();
+			}
+		})
+		if (this.video_camara) this.video_camara.srcObject = null
+		this.stream = null
 	}
 
 	grabacionIniciar(){
 
 		if(!this.stream) return
 
+		this._grabacion_chunks = []
 		this.grabacion_media = new MediaRecorder(this.stream)
 
-	  this.grabacion_media.ondataavailable = (e) => {
-				const arrData = []
-				arrData.push(e.data)
+		this.grabacion_media.ondataavailable = (e) => {
+			if (e.data && e.data.size > 0) this._grabacion_chunks.push(e.data)
+		}
 
-				let dataBlob = new Blob(arrData, { type: "video/webm" })
-        this.grabacion_video.src = URL.createObjectURL(dataBlob)
-        this.btn_descargar_grabacion_video.href = this.grabacion_video.src
-        this.btn_descargar_grabacion_video.download = this._('Grabación') + ".webm"
+		this.grabacion_media.onstop = () => {
+			const dataBlob = new Blob(this._grabacion_chunks, { type: "video/webm" })
+			this._grabacion_chunks = []
+			if (this._grabacion_url) URL.revokeObjectURL(this._grabacion_url)
+			this._grabacion_url = URL.createObjectURL(dataBlob)
+			this.grabacion_video.src = this._grabacion_url
+			this.btn_descargar_grabacion_video.href = this._grabacion_url
+			this.btn_descargar_grabacion_video.download = this._('Grabación') + ".webm"
 
-        this.mensaje = this._('Grabación terminada.') + ' ' + Math.round(dataBlob.size / 1024 / 1024, 4) + ' MB. ' + dataBlob.type
-			}
-
-		this.grabacion_media.onstop = (e) => {
+			const mb = (dataBlob.size / (1024 * 1024)).toFixed(2)
+			this.mensaje = this._('Grabación terminada.') + ' ' + mb + ' MB. ' + dataBlob.type
 		}
 
 		this.grabacion_media.onerror = (e) => {
@@ -227,7 +241,7 @@ export default class CamaraModulo extends Modulo {
 			this.mensaje = this._('Error en la Grabación.')
 		}
 
-	  this.grabacion_media.start()
+		this.grabacion_media.start()
 		this.mensaje = this._('Grabación iniciada.')
 
 		this.util.mostrar(this.btn_detener_grabacion)
@@ -235,7 +249,7 @@ export default class CamaraModulo extends Modulo {
 	}
 
 	grabacionDetener(){
-		if(!this.grabacion_media) return
+		if(!this.grabacion_media || this.grabacion_media.state === 'inactive') return
 
 		this.grabacion_media.stop()
 		this.util.ocultar(this.btn_detener_grabacion)

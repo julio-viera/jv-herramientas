@@ -12,9 +12,6 @@ export default class JwtModulo extends Modulo {
 		this.descargar = this.descargar.bind(this)
 		this.tomaUI = this.tomaUI.bind(this)
 		this.decodificarJWT = this.decodificarJWT.bind(this)
-
-		this.pegar = this.pegar.bind(this)
-		this.copiar = this.copiar.bind(this)
 		this.limpiar = this.limpiar.bind(this)
 
 		this._cargado = false
@@ -43,21 +40,48 @@ export default class JwtModulo extends Modulo {
 		this.btn_entrada_copiar = this.querySelector('[modulo-elemento="btn-entrada-copiar"]')
 		this.btn_entrada_limpiar = this.querySelector('[modulo-elemento="btn-entrada-limpiar"]')
 
-		this.btn_entrada_pegar.onclick = () => { this.pegar(this.entrada) }
-		this.btn_entrada_copiar.onclick = () => { this.copiar(this.entrada) }
-		this.btn_entrada_limpiar.onclick = () => { this.limpiar(this.entrada) }
-
 		this.salida_cabecera = this.querySelector('[modulo-elemento="salida-cabecera"]')
+		this.btn_salida_cabecera_copiar = this.querySelector('[modulo-elemento="btn-salida-cabecera-copiar"]')
+		this.btn_salida_cabecera_limpiar = this.querySelector('[modulo-elemento="btn-salida-cabecera-limpiar"]')
+
 		this.salida_carga = this.querySelector('[modulo-elemento="salida-carga"]')
+		this.btn_salida_carga_copiar = this.querySelector('[modulo-elemento="btn-salida-carga-copiar"]')
+		this.btn_salida_carga_limpiar = this.querySelector('[modulo-elemento="btn-salida-carga-limpiar"]')
+
 		this.salida_firma = this.querySelector('[modulo-elemento="salida-firma"]')
+		this.btn_salida_firma_copiar = this.querySelector('[modulo-elemento="btn-salida-firma-copiar"]')
+		this.btn_salida_firma_limpiar = this.querySelector('[modulo-elemento="btn-salida-firma-limpiar"]')
+
+		this.btn_entrada_pegar.onclick = () => { this.pegarDelPortapapeles(this.entrada) }
+		this.btn_entrada_copiar.onclick = () => { this.copiarAlPortapapeles(this.entrada) }
+		this.btn_entrada_limpiar.onclick = () => {
+			this.limpiar(this.entrada)
+			this.salida_cabecera.value = ''
+			this.salida_carga.value = ''
+			this.salida_firma.value = ''
+		}
+
+		if (this.btn_salida_cabecera_copiar) this.btn_salida_cabecera_copiar.onclick = () => { this.copiarAlPortapapeles(this.salida_cabecera) }
+		if (this.btn_salida_cabecera_limpiar) this.btn_salida_cabecera_limpiar.onclick = () => { this.limpiar(this.salida_cabecera) }
+		if (this.btn_salida_carga_copiar) this.btn_salida_carga_copiar.onclick = () => { this.copiarAlPortapapeles(this.salida_carga) }
+		if (this.btn_salida_carga_limpiar) this.btn_salida_carga_limpiar.onclick = () => { this.limpiar(this.salida_carga) }
+		if (this.btn_salida_firma_copiar) this.btn_salida_firma_copiar.onclick = () => { this.copiarAlPortapapeles(this.salida_firma) }
+		if (this.btn_salida_firma_limpiar) this.btn_salida_firma_limpiar.onclick = () => { this.limpiar(this.salida_firma) }
 
 		this.entrada.addEventListener('change', this.decodificarJWT)
+		this.entrada.addEventListener('input', this.decodificarJWT)
 	}
 
 	decodificarJWT(){
-		const jwt = this.entrada.value
+		const jwt = this.entrada.value.trim()
 
-		if(!jwt) return
+		if(!jwt){
+			this.salida_cabecera.value = ''
+			this.salida_carga.value = ''
+			this.salida_firma.value = ''
+			this.mensaje = ''
+			return
+		}
 
 		const partes = jwt.split('.')
 
@@ -69,57 +93,29 @@ export default class JwtModulo extends Modulo {
 		this.mensaje = ''
 
 		try{
-			const json = atob(partes[0])
+			const json = this.util.decodificarBase64UrlUTF8(partes[0])
 			this.salida_cabecera.value = JSON.stringify(JSON.parse(json), null, 2)
 		}
 		catch(er){
 			console.error(er)
+			this.salida_cabecera.value = ''
 			if(er.name == 'InvalidCharacterError') this.mensaje = this._('No es un base64 válido.')
-			else this.mensaje = this._('Imposible realizar la acción.')
+			else this.mensaje = this._('El JWT no parece válido.')
 		}
 
 		try{
-			const json = atob(partes[1])
+			const json = this.util.decodificarBase64UrlUTF8(partes[1])
 			this.salida_carga.value = JSON.stringify(JSON.parse(json), null, 2)
 		}
 		catch(er){
 			console.error(er)
+			this.salida_carga.value = ''
 			if(er.name == 'InvalidCharacterError') this.mensaje = this._('No es un base64 válido.')
-			else this.mensaje = this._('Imposible realizar la acción.')
+			else this.mensaje = this._('El JWT no parece válido.')
 		}
 
 		this.salida_firma.value = partes[2]
-
 	}
-
-
-	pegar(nodo){
-  	navigator.clipboard.readText()
-    .then((datos) => {
-    	//this.mensaje = this._('Pegado');
-     	nodo.value = datos
-      nodo.dispatchEvent(new Event('change'))
-    })
-    .catch(er => {
-   		console.error(er)
-      this.mensaje = this._('Imposible realizar la acción.')
-    })
-
-  }
-
-  copiar(nodo){
- 		if(!nodo.value) return
-
-  	navigator.clipboard.writeText(nodo.value)
-   	.then(() => {
-   		//this.mensaje = this._('Copiado');
-    })
-    .catch(er => {
-  		console.error(er)
-     	this.mensaje = this._('Imposible realizar la acción.')
-    })
-
-  }
 
 	limpiar(nodo) {
 		nodo.value = ''

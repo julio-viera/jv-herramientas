@@ -1,4 +1,5 @@
 import { Modulo } from "../../Modulo.js"
+import { Util } from "../../../Util.js"
 
 
 export default class MimeTypesModulo extends Modulo {
@@ -47,6 +48,7 @@ export default class MimeTypesModulo extends Modulo {
 		this.filtro_texto = this.querySelector('[modulo-elemento="filtro-mime-types-de-texto"]')
 
 		this.btn_filtro_todos.onclick = this.mostrarMimes
+		this.filtro_buscar.oninput = this.filtrarMimes
 		this.filtro_buscar.onchange = this.filtrarMimes
 		this.filtro_video.onchange = this.filtrarMimes
 		this.filtro_imagen.onchange = this.filtrarMimes
@@ -172,21 +174,21 @@ class MimeTypeItem extends HTMLElement {
 	}
 	set mime_type(m) {
 		this._mime_type = m
-		this.n_mime_type.innerHTML = m
+		this.n_mime_type.textContent = m
 	}
 	get nombre() {
 		return this._nombre
 	}
 	set nombre(m) {
 		this._nombre = m
-		this.n_nombre.innerHTML = m
+		this.n_nombre.textContent = m
 	}
 	get extension() {
 		return this._extension
 	}
 	set extension(m) {
 		this._extension = m
-		this.n_extension.innerHTML = m
+		this.n_extension.textContent = m
 	}
 
 	mostrar(modo = "") {
@@ -205,7 +207,7 @@ class MimeTypeItem extends HTMLElement {
 	}
 
 	buscar(busqueda){
-		const exp = new RegExp(busqueda)
+		const exp = new RegExp(Util.escaparRegExp(busqueda), 'i')
 		return (exp.test(this._nombre) || exp.test(this._mime_type) || exp.test(this._extension))
 	}
 
