@@ -42,7 +42,7 @@ export default class Inicio extends Modulo {
 
 	cargarInicio(){
 
-		if(this.app_nombre) this.app_nombre.innerHTML = this.configuracion.app.nombre
+		if(this.app_nombre) this.app_nombre.textContent = this.configuracion.app.nombre
 
 		this.app_menu.innerHTML = ''
 

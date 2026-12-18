@@ -127,32 +127,10 @@ ui-area-texto .areatexto-cont-area{
     min-height: 25rem;
     position: relative;
     font-family: sans-serif;
-    line-height: 2.0;
+    line-height: 2em;
     font-size: 1em;
     border-radius: var(--rd-areatexto-texto);
     border: solid 1px var(--br-areatexto-texto);
-}
-
-ui-area-texto .areatexto-fondo-color{
-	position: absolute;
-	top: 0;
-	left: calc(var(--fc-areatexto-conteo-lineas-tamanio) * var(--fc-areatexto-conteo-lineas-columnas));
-	width: calc(100% - calc(var(--fc-areatexto-conteo-lineas-tamanio) * var(--fc-areatexto-conteo-lineas-columnas)));
-	height: 100%;
-	margin: 0;
-	padding: 0;
-	box-sizing: border-box;
-	overflow: auto;
-	white-space: pre;
-	z-index: 0;
-	background-color: var(--bg-areatexto-texto);
-    color: var(--fc-areatexto-texto);
-	border-radius: 0;
-    border: none;
-
-	font-family: inherit;
-    line-height: inherit;
-    font-size: inherit;
 }
 
 ui-area-texto .areatexto-texto {
@@ -163,14 +141,23 @@ ui-area-texto .areatexto-texto {
 	width: calc(100% - calc(var(--fc-areatexto-conteo-lineas-tamanio) * var(--fc-areatexto-conteo-lineas-columnas)));
 	height: 100%;
 	margin: 0;
-	padding: 0;
+	padding: 0 0.4em;
 	box-sizing: border-box;
 	overflow: auto;
 	white-space: pre;
 
 	z-index: 1;
-	color: transparent;
-	background: transparent;
+	color: var(--fc-areatexto-texto);
+	background-color: var(--bg-areatexto-texto);
+	background-image: linear-gradient(
+		to bottom,
+		var(--bg-areatexto-linea-impar) 0%,
+		var(--bg-areatexto-linea-impar) 50%,
+		var(--bg-areatexto-linea-par) 50%,
+		var(--bg-areatexto-linea-par) 100%
+	);
+	background-size: 100% 4em;
+	background-attachment: local;
 	caret-color: var(--areatexto-caret-control);
 	border: none;
 	outline: none;
@@ -186,37 +173,24 @@ ui-area-texto .areatexto-cont-conteo-lineas{
 	width: calc(var(--fc-areatexto-conteo-lineas-tamanio) * var(--fc-areatexto-conteo-lineas-columnas));
 	height: 100%;
 	margin: 0;
-	padding: 0;
+	padding: 0 0 2em 0;
 	overflow: hidden;
+	white-space: pre;
+	text-align: center;
+	user-select: none;
+	font-family: inherit;
+	line-height: inherit;
+	font-size: inherit;
 	background-color: var(--bg-areatexto-conteo-linea-par);
+	background-image: linear-gradient(
+		to bottom,
+		var(--bg-areatexto-conteo-linea-impar) 0%,
+		var(--bg-areatexto-conteo-linea-impar) 50%,
+		var(--bg-areatexto-conteo-linea-par) 50%,
+		var(--bg-areatexto-conteo-linea-par) 100%
+	);
+	background-size: 100% 4em;
 	color: var(--fc-areatexto-linea);
-}
-
-ui-area-texto .areatexto-fondo-color-linea{
-	display: inline-block;
-	width: auto;
-    min-width: 100%;
-    border: none;
-}
-
-ui-area-texto .areatexto-fondo-color-linea-par{
-	background-color: var(--bg-areatexto-linea-par);
-}
-ui-area-texto .areatexto-fondo-color-linea-impar{
-	background-color: var(--bg-areatexto-linea-impar);
-}
-
-ui-area-texto .areatexto-fondo-color-numero-linea{
-	display: inline-block;
-    width: 100%;
-    border: none;
-    text-align: center;
-}
-ui-area-texto .areatexto-fondo-color-numero-linea-par{
-	background-color: var(--bg-areatexto-conteo-linea-par);
-}
-ui-area-texto .areatexto-fondo-color-numero-linea-impar{
-	background-color: var(--bg-areatexto-conteo-linea-impar);
 }
 
 

@@ -1,5 +1,5 @@
 const log = false
-const version = 18
+const version = 19
 const nombre_cache = `app-cache-v${version}`
 
 self.addEventListener("install", event => {
@@ -17,12 +17,14 @@ self.addEventListener("install", event => {
 						return []
 					})
 
+				const rutasResueltas = new Set(
+					precachear.map(item => new URL(item, self.location.href).pathname)
+				)
 				const keys = await cache.keys()
 				await Promise.all(
 					keys.map((request) => {
 						const url = new URL(request.url)
-						const relPath = url.pathname.replace(/^\//, '')
-						if (!precachear.includes(relPath) && !precachear.includes(url.pathname)) {
+						if (!rutasResueltas.has(url.pathname)) {
 							return cache.delete(request)
 						}
 						return Promise.resolve()

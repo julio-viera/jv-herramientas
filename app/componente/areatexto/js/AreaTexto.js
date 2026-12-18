@@ -24,6 +24,7 @@ export class AreaTexto extends Componente {
 		this._blob_url = null;
 		this._resaltado_timer = null;
 		this._busqueda_pos = 0;
+		this._ultima_cantidad_lineas = 0;
 	}
 
 	connectedCallback() {
@@ -40,10 +41,6 @@ export class AreaTexto extends Componente {
 		if (this._resaltado_timer) {
 			clearTimeout(this._resaltado_timer)
 			this._resaltado_timer = null
-		}
-		if (this._resize_observer) {
-			this._resize_observer.disconnect()
-			this._resize_observer = null
 		}
 		super.disconnectedCallback()
 	}
@@ -128,10 +125,10 @@ export class AreaTexto extends Componente {
 		this._cont_botones = this.crear("div", {class: 'areatexto-cont-botones'}, [this.btn_maximizar, this.btn_copiar_texto, this.btn_pegar_texto, this.btn_limpiar_texto, this.btn_descargar_texto, this.range_tamanio_texto])
 		this._cont_mensaje = this.crear("div", {class: 'areatexto-cont-mensaje'}, [this._mensaje_estado])
 		this._cont_estadisticas = this.crear("div", {class: 'areatexto-cont-estadisticas'}, [this._estadisticas])
-		this._area_fondo_color = this.crear("div", {class: 'areatexto-fondo-color'})
-		this._cont_conteo_lineas = this.crear("div", {class: 'areatexto-cont-conteo-lineas'}, ' ')
-		this._cont_area = this.crear("div", {class: 'areatexto-cont-area'}, [this._cont_conteo_lineas, this._area_fondo_color, this._texto])
+		this._cont_conteo_lineas = this.crear("div", {class: 'areatexto-cont-conteo-lineas'}, '1')
+		this._cont_area = this.crear("div", {class: 'areatexto-cont-area'}, [this._cont_conteo_lineas, this._texto])
 		this._cont_texto = this.crear("div", {class: 'areatexto-cont-texto'}, [this._cont_botones, this._cont_area])
+		this._ultima_cantidad_lineas = 1
 
 		this.append(this._cont_cabecera, this._cont_texto, this._estadisticas, this._cont_mensaje)
 		this._construido = true
@@ -149,13 +146,9 @@ export class AreaTexto extends Componente {
 		this.btn_limpiar_texto.onclick = this.limpiarTexto
 		this._texto.addEventListener('input', this.cambioTexto)
 		this._texto.addEventListener('change', this.cambioTexto)
-		this._texto.addEventListener('scroll', (e) => {
-			this._area_fondo_color.scrollTop = this._texto.scrollTop;
+		this._texto.addEventListener('scroll', () => {
 			this._cont_conteo_lineas.scrollTop = this._texto.scrollTop;
-			let left = this._texto.scrollLeft
-			if(left < 10) left = 0
-			this._texto.scrollLeft = left;
-			this._area_fondo_color.scrollLeft = left;
+			this._cont_conteo_lineas.style.backgroundPositionY = -this._cont_conteo_lineas.scrollTop + 'px';
 		})
 
 		this._texto.addEventListener('dragover', (e) => {
@@ -171,15 +164,6 @@ export class AreaTexto extends Componente {
       	this.cargarArchivo(archivos[0])
       }
 		})
-
-		this._resize_observer = new ResizeObserver((entries) => {
-		  for (const entry of entries) {
-					const espacio = entry.target.getBoundingClientRect()
-					this._area_fondo_color.style.width = espacio.width + 'px'
-					this._area_fondo_color.style.height = espacio.height + 'px'
-		  }
-		});
-		this._resize_observer.observe(this._texto);
 
 		this.range_tamanio_texto.addEventListener('input', (e) => {
 			this.ponerTamanioFuente(this.range_tamanio_texto.value)
@@ -276,43 +260,25 @@ export class AreaTexto extends Componente {
 	}
 
 	actualizarResaltado(){
-		const lines = this._texto.value.split('\n');
-		let max_largo = 0;
-
-		for (let i = 0; i < lines.length; i++) {
-			if (lines[i].length > max_largo) max_largo = lines[i].length
+		const val = this._texto.value;
+		let totalLineas = 1;
+		for (let i = 0; i < val.length; i++) {
+			if (val.charCodeAt(i) === 10) totalLineas++;
 		}
 
-		this._area_fondo_color.innerHTML = '';
-		this._cont_conteo_lineas.innerHTML = '';
+		if (totalLineas === this._ultima_cantidad_lineas) return;
+		this._ultima_cantidad_lineas = totalLineas;
 
-		const fragFondo = document.createDocumentFragment()
-		const fragLineas = document.createDocumentFragment()
-
-		for (let idx = 0; idx < lines.length; idx++) {
-			const contador = idx + 1
-			const clase = (contador % 2 === 0) ? 'par' : 'impar'
-			const texto = lines[idx].padEnd(max_largo, "\u00a0")
-
-			const nodo = document.createElement('span')
-			nodo.className = "areatexto-fondo-color-linea areatexto-fondo-color-linea-" + clase
-			nodo.textContent = texto || '\u00a0'
-			fragFondo.appendChild(nodo)
-			fragFondo.appendChild(document.createElement('br'))
-
-			const clinea = document.createElement('span')
-			clinea.className = "areatexto-fondo-color-numero-linea areatexto-fondo-color-numero-linea-" + clase
-			clinea.textContent = String(contador)
-			fragLineas.appendChild(clinea)
-			fragLineas.appendChild(document.createElement('br'))
+		const nums = new Array(totalLineas);
+		for (let i = 0; i < totalLineas; i++) {
+			nums[i] = i + 1;
 		}
-
-		this._area_fondo_color.appendChild(fragFondo)
-		this._cont_conteo_lineas.appendChild(fragLineas)
+		this._cont_conteo_lineas.textContent = nums.join('\n');
 	}
 
 	ponerTamanioFuente(tamanio){
-		this._cont_area.style.fontSize = tamanio + 'em'
+		const basePx = parseFloat(getComputedStyle(this).fontSize) || 14
+		this._cont_area.style.fontSize = Math.round(basePx * parseFloat(tamanio)) + 'px'
 	}
 
 	buscar(texto){
