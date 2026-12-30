@@ -5,7 +5,6 @@ export class MenuUIItem extends Componente {
 		super()
 
 		this.construir = this.construir.bind(this)
-		this.cargarUI = this.cargarUI.bind(this)
 
 		this.id = id
 		this.nombre = nombre
@@ -50,29 +49,57 @@ export class MenuUIItem extends Componente {
 
 		link.appendChild(div_l)
 
-		this.appendChild(
-			this.crear("div", { class: "menu-grupo", grupo_id: this.id, grupo_nivel: this.nivel }, [
-				this.crear("div", { class: "menu-item" }, link),
-				this.crear("div", { class: "menu-items" + (this.nivel > 1 ? ' menu-items-subnivel' : '') }, this.grupo)
-			])
-		)
+		const grupo = this.crear("div", { class: "menu-grupo", grupo_id: this.id, grupo_nivel: this.nivel },
+			this.crear("div", { class: "menu-item" }, link))
 
-		this.cargarUI()
+		if (this.grupo.length) {
+			this.submenu = this.crear("div", { class: "menu-items" }, this.grupo)
+			grupo.appendChild(this.submenu)
+			grupo.addEventListener("mouseenter", () => {
+				this.submenu.classList.add("activo")
+				this.ajustarSubmenu()
+			})
+			grupo.addEventListener("mouseleave", () => this.submenu.classList.remove("activo"))
+		}
+
+		this.appendChild(grupo)
 	}
 
-	cargarUI() {
-		const grupo = this.querySelector(":scope > .menu-grupo")
-		if (!grupo) return
+	ajustarSubmenu() {
+		const items = this.submenu
+		if (getComputedStyle(items).position !== "fixed") return
 
-		grupo.addEventListener("mouseover", () => {
-			const items = grupo.querySelector(":scope > .menu-items")
-			if (items) items.classList.add("activo")
-		})
+		const margen = 8
+		const { clientWidth, clientHeight } = document.documentElement
+		const limiteDerecho = clientWidth - margen
+		const limiteInferior = clientHeight - margen
+		const origen = items.previousElementSibling.getBoundingClientRect()
+		const ancho = items.getBoundingClientRect().width
+		const alto = items.scrollHeight + items.offsetHeight - items.clientHeight
 
-		grupo.addEventListener("mouseout", () => {
-			const items = grupo.querySelector(":scope > .menu-items")
-			if (items) items.classList.remove("activo")
-		})
+		// El solapamiento de un píxel permite cruzar al submenú sin perder el hover.
+		const lateral = this.nivel > 1
+		const derecha = lateral ? origen.right - 1 : origen.left
+		const izquierda = lateral ? origen.left - ancho + 1 : origen.right - ancho
+		const preferido = derecha + ancho <= limiteDerecho ? derecha : izquierda
+		const x = Math.max(margen, Math.min(preferido, limiteDerecho - ancho))
+
+		let maximo = limiteInferior - margen
+		let y
+		if (lateral) {
+			y = Math.max(margen, Math.min(origen.top, limiteInferior - Math.min(alto, maximo)))
+		} else {
+			const inferior = origen.bottom - 1
+			const espacioAbajo = limiteInferior - inferior
+			const espacioArriba = origen.top + 1 - margen
+			const abrirArriba = alto > espacioAbajo && espacioArriba > espacioAbajo
+			maximo = Math.max(0, abrirArriba ? espacioArriba : espacioAbajo)
+			y = abrirArriba ? origen.top + 1 - Math.min(alto, maximo) : inferior
+		}
+
+		items.style.setProperty("--menu-x", `${x}px`)
+		items.style.setProperty("--menu-y", `${y}px`)
+		items.style.setProperty("--menu-alto", `${maximo}px`)
 	}
 }
 
@@ -85,15 +112,26 @@ export class MenuUI extends Componente {
 
 		this.cargarJson = this.cargarJson.bind(this)
 		this.vaciar = this.vaciar.bind(this)
+		this.ajustarSubmenus = this.ajustarSubmenus.bind(this)
 	}
 
 	connectedCallback() {
 		super.connectedCallback()
 		this.transicion = false
+		window.addEventListener("resize", this.ajustarSubmenus)
+		this.addEventListener("scroll", this.ajustarSubmenus, true)
 	}
 
 	disconnectedCallback() {
+		window.removeEventListener("resize", this.ajustarSubmenus)
+		this.removeEventListener("scroll", this.ajustarSubmenus, true)
 		super.disconnectedCallback()
+	}
+
+	ajustarSubmenus() {
+		for (const items of this.querySelectorAll(".menu-items.activo")) {
+			items.closest("ui-menu-item").ajustarSubmenu()
+		}
 	}
 
 	cargarJson(json, mapeo_iconos = {}){

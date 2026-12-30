@@ -1,0 +1,48 @@
+<div class="flex-v mr-1-cent w-max-60em">
+	<h1 class="ui-titulo">JSON ↔ CSV / TSV / YAML Converter</h1>
+	<div class="descripcion">
+		Convert data between JSON, CSV, TSV, and YAML 100% locally. Reuses <code>DiagnosticoJson</code> to validate JSON input.
+	</div>
+</div>
+
+<div class="flex-v mr-1-cent w-max-60em">
+	<div class="panel flex-h flex-h-cent-v">
+		<label><b>Conversion:</b></label>
+		<select class="control" modulo-elemento="modo">
+			<option value="json-csv" selected>JSON → CSV</option>
+			<option value="json-tsv">JSON → TSV</option>
+			<option value="json-yaml">JSON → YAML</option>
+			<option value="csv-json">CSV → JSON</option>
+			<option value="tsv-json">TSV → JSON</option>
+			<option value="yaml-json">YAML → JSON</option>
+		</select>
+		<label><b>CSV Delimiter:</b></label>
+		<select class="control" modulo-elemento="delimitador">
+			<option value="," selected>Comma (,)</option>
+			<option value=";">Semicolon (;)</option>
+			<option value="|">Pipe (|)</option>
+			<option value="\t">Tab (\t)</option>
+		</select>
+		<button type="button" class="btn" modulo-elemento="btn-convertir">Convert</button>
+	</div>
+
+	<div class="panel">
+		<ui-area-texto style="height: 260px; width: 100%;" modulo-elemento="entrada"
+			btn_maximizar="true" btn_copiar="true" btn_pegar="true" btn_limpiar="true" btn_descargar="false"
+			usar_cambiar_tamanio_texto="true" usar_caja_busqueda="false"
+			area_titulo="Input" area_descripcion="" usar_mensajes="false" mostrar_estadisticas="true"
+		></ui-area-texto>
+	</div>
+
+	<div class="panel">
+		<ui-diagnostico-json modulo-elemento="diagnostico"></ui-diagnostico-json>
+	</div>
+
+	<div class="panel">
+		<ui-visor-doc style="height: 280px; width: 100%;" modulo-elemento="salida"
+			btn_maximizar="false" btn_copiar="true" btn_pegar="false" btn_limpiar="false" btn_descargar="true"
+			archivo_descargar="converted.txt" usar_cambiar_tamanio_texto="true"
+			doc_titulo="Output" doc_descripcion="" usar_mensajes="false" mostrar_estadisticas="false"
+		></ui-visor-doc>
+	</div>
+</div>

@@ -1,0 +1,44 @@
+<div class="flex-v mr-1-cent w-max-60em">
+	<h1 class="ui-titulo">UUID (v4 / v7) &amp; ULID Generator</h1>
+	<div class="descripcion">
+		Generate UUIDv4, time-sortable UUIDv7, and ULID identifiers in bulk. Includes a timestamp extractor for UUIDv7 and ULID.
+	</div>
+</div>
+
+<div class="flex-v mr-1-cent w-max-60em">
+	<div class="panel flex-h flex-h-cent-v">
+		<label><b>Type:</b></label>
+		<select class="control" modulo-elemento="tipo">
+			<option value="uuidv4" selected>UUID v4 (random)</option>
+			<option value="uuidv7">UUID v7 (time-sortable)</option>
+			<option value="ulid">ULID (Crockford Base32)</option>
+		</select>
+		<label><b>Count:</b></label>
+		<input type="number" class="control" style="width:6em;" min="1" max="500" value="10" modulo-elemento="cantidad" />
+		<label class="flex-h flex-h-cent-v" style="gap:0.4em;"><input type="checkbox" modulo-elemento="mayusculas" /> Uppercase</label>
+		<label class="flex-h flex-h-cent-v" style="gap:0.4em;"><input type="checkbox" modulo-elemento="sin-guiones" /> No hyphens</label>
+		<button type="button" class="btn" modulo-elemento="btn-generar">Generate</button>
+	</div>
+
+	<div class="panel">
+		<ui-visor-doc style="height: 360px; width: 100%;" modulo-elemento="salida"
+			btn_maximizar="false"
+			btn_copiar="true"
+			btn_pegar="false"
+			btn_limpiar="true"
+			btn_descargar="true"
+			archivo_descargar="uuids.txt"
+			usar_cambiar_tamanio_texto="true"
+			doc_titulo="Generated identifiers"
+			doc_descripcion=""
+			usar_mensajes="false"
+			mostrar_estadisticas="false"
+		></ui-visor-doc>
+	</div>
+
+	<div class="panel flex-v">
+		<label><b>Extract timestamp from UUIDv7 or ULID:</b></label>
+		<input type="text" class="control w-100" style="font-family:var(--fuente-mono);" modulo-elemento="decodificar-input" placeholder="Paste a UUIDv7 or ULID..." />
+		<div style="font-family:var(--fuente-mono);color:var(--acento);" modulo-elemento="decodificar-salida"></div>
+	</div>
+</div>

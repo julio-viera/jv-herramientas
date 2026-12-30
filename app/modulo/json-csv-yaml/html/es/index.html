@@ -1,0 +1,48 @@
+<div class="flex-v mr-1-cent w-max-60em">
+	<h1 class="ui-titulo">Conversor JSON ↔ CSV / TSV / YAML</h1>
+	<div class="descripcion">
+		Convierte datos entre JSON, CSV, TSV y YAML 100% en local. Reutiliza <code>DiagnosticoJson</code> para validar el JSON de entrada.
+	</div>
+</div>
+
+<div class="flex-v mr-1-cent w-max-60em">
+	<div class="panel flex-h flex-h-cent-v">
+		<label><b>Conversión:</b></label>
+		<select class="control" modulo-elemento="modo">
+			<option value="json-csv" selected>JSON → CSV</option>
+			<option value="json-tsv">JSON → TSV</option>
+			<option value="json-yaml">JSON → YAML</option>
+			<option value="csv-json">CSV → JSON</option>
+			<option value="tsv-json">TSV → JSON</option>
+			<option value="yaml-json">YAML → JSON</option>
+		</select>
+		<label><b>Delimitador CSV:</b></label>
+		<select class="control" modulo-elemento="delimitador">
+			<option value="," selected>Coma (,)</option>
+			<option value=";">Punto y coma (;)</option>
+			<option value="|">Barra (|)</option>
+			<option value="\t">Tabulador (\t)</option>
+		</select>
+		<button type="button" class="btn" modulo-elemento="btn-convertir">Convertir</button>
+	</div>
+
+	<div class="panel">
+		<ui-area-texto style="height: 260px; width: 100%;" modulo-elemento="entrada"
+			btn_maximizar="true" btn_copiar="true" btn_pegar="true" btn_limpiar="true" btn_descargar="false"
+			usar_cambiar_tamanio_texto="true" usar_caja_busqueda="false"
+			area_titulo="Entrada" area_descripcion="" usar_mensajes="false" mostrar_estadisticas="true"
+		></ui-area-texto>
+	</div>
+
+	<div class="panel">
+		<ui-diagnostico-json modulo-elemento="diagnostico"></ui-diagnostico-json>
+	</div>
+
+	<div class="panel">
+		<ui-visor-doc style="height: 280px; width: 100%;" modulo-elemento="salida"
+			btn_maximizar="false" btn_copiar="true" btn_pegar="false" btn_limpiar="false" btn_descargar="true"
+			archivo_descargar="convertido.txt" usar_cambiar_tamanio_texto="true"
+			doc_titulo="Salida" doc_descripcion="" usar_mensajes="false" mostrar_estadisticas="false"
+		></ui-visor-doc>
+	</div>
+</div>

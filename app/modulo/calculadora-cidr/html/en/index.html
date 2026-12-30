@@ -1,0 +1,18 @@
+<div class="flex-v mr-1-cent w-max-60em">
+	<h1 class="ui-titulo">IPv4 / CIDR Subnet Calculator</h1>
+	<div class="descripcion">
+		Calculate network, netmask, wildcard, broadcast, usable host range, IP count, and binary representation.
+	</div>
+</div>
+
+<div class="flex-v mr-1-cent w-max-60em">
+	<div class="panel flex-v">
+		<div class="flex-h flex-h-cent-v">
+			<label><b>IPv4 / CIDR:</b></label>
+			<input type="text" class="control" style="flex:1;max-width:20em;font-family:var(--fuente-mono);font-size:1.1em;" modulo-elemento="cidr" value="192.168.1.10/24" placeholder="192.168.1.0/24" />
+			<span style="color:#dc2626;" modulo-elemento="error"></span>
+		</div>
+	</div>
+
+	<div class="panel" style="padding:0;overflow:auto;" modulo-elemento="resultados"></div>
+</div>

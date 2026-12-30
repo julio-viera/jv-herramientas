@@ -93,7 +93,8 @@ export class AppConfiguracion extends BaseUI {
 		this.ui_tema = this.crear('select', { class: 'control', id: 'config-ui-tema' })
 		this.ui_tema.onchange = (e) => {
 			this.almacenaje.guardar('ui-tema', this.ui_tema.value)
-			document.documentElement.setAttribute('data-theme', this.ui_tema.value)
+			this.tema_asignado = this.ui_tema.value
+			this.aplicarTema(this.ui_tema.value)
 		}
 
 		this.ui_tema_label = this.crear('label', { for: 'config-ui-tema' }, this._('Tema'))
@@ -190,9 +191,12 @@ export class AppConfiguracion extends BaseUI {
 	cargar() {
 
 		fetch("config/config.json")
-			.then(res => res.json())
+			.then(res => {
+				if (!res.ok) throw new Error("config/config.json")
+				return res.json()
+			})
 			.then((json) => {
-				if (json && json.app) {
+				if (json?.app && json.ui && json.ruta) {
 					this._configuracion = json
 					this._configuracion.defecto = {
 						ui: {...json.ui},
@@ -205,22 +209,10 @@ export class AppConfiguracion extends BaseUI {
 					if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
 						tema_inicio = this._configuracion.ui.tema_oscuro
 					}
-					let idioma = this._configuracion.ui.idioma
-					let idioma_seleccionado = this.almacenaje.obtener("ui-idioma")
-					if(!idioma_seleccionado){
-						const tmp = navigator.language.substring(0, 2)
-						if(this._configuracion.app.idiomas){
-							for(const idi in this._configuracion.app.idiomas){
-								if(idi == tmp){
-									idioma = tmp
-									break
-								}
-							}
-						}
-					}
-					else{
-						idioma = idioma_seleccionado
-					}
+					const idiomas = json.app.idiomas ?? {}
+					const preferido = this.almacenaje.obtener("ui-idioma")
+					const del_navegador = navigator.language.substring(0, 2)
+					const idioma = [preferido, del_navegador].find((codigo) => Object.hasOwn(idiomas, codigo)) ?? json.ui.idioma
 
 					this._configuracion.ui.escala = parseFloat(this.almacenaje.obtener("ui-escala") ?? this._configuracion.ui.escala ?? 1.0)
 					this._configuracion.ui.idioma = idioma
@@ -232,13 +224,12 @@ export class AppConfiguracion extends BaseUI {
 						const seleccionado = this.almacenaje.obtener("ui-tema")
 						if(!seleccionado){
 							if(event.matches){
-								document.documentElement.setAttribute('data-theme', this._configuracion.ui.tema_oscuro)
 								this.tema_asignado = this._configuracion.ui.tema_oscuro
 							}
 							else{
-								document.documentElement.setAttribute('data-theme', this._configuracion.ui.tema)
 								this.tema_asignado = this._configuracion.ui.tema
 							}
+							this.aplicarTema(this.tema_asignado)
 
 							if(this.ui_tema && this.tema_asignado) this.ui_tema.value = this.tema_asignado
 						}
@@ -246,19 +237,29 @@ export class AppConfiguracion extends BaseUI {
 
 					document.documentElement.lang = idioma
 					document.documentElement.style.fontSize = Math.ceil(14.0 * this._configuracion.ui.escala) + "px"
-					document.documentElement.setAttribute('data-theme', this.tema_asignado)
+					this.aplicarTema(this.tema_asignado)
 					document.getElementsByTagName('main')[0].setAttribute('data-distribucion', this._configuracion.ui.distribucion)
 
 					const evento = new Event('AppConfiguracionCargada')
 					this.dispatchEvent(evento)
-				}
+				} else throw new Error("Configuración incompleta")
 			})
 			.catch((er) => {
 				console.error(er)
 				const evento = new Event('AppConfiguracionErrorCarga')
 				this.dispatchEvent(evento)
 			})
-			.finally(() => {})
+	}
+
+	aplicarTema(tema) {
+		document.documentElement.setAttribute('data-theme', tema)
+		const metaTheme = document.querySelector('meta[name="theme-color"]')
+		if (metaTheme) {
+			requestAnimationFrame(() => {
+				const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg-cabecera').trim()
+				if (bg) metaTheme.setAttribute('content', bg)
+			})
+		}
 	}
 
 }

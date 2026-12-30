@@ -1,0 +1,34 @@
+<div class="flex-v mr-1-cent w-max-60em">
+	<h1 class="ui-titulo">Conversor de Timestamp (Unix Epoch)</h1>
+	<div class="descripcion">
+		Convierte entre timestamps Unix (segundos o milisegundos) y fechas legibles en UTC y hora local.
+	</div>
+</div>
+
+<div class="flex-v mr-1-cent w-max-60em">
+	<div class="panel flex-h flex-h-cent-v" style="justify-content:space-between;">
+		<div><b>Ahora (s):</b> <span style="font-family:var(--fuente-mono);color:var(--acento);" modulo-elemento="ahora-seg"></span></div>
+		<div><b>Ahora (ms):</b> <span style="font-family:var(--fuente-mono);" modulo-elemento="ahora-ms"></span></div>
+		<div><b>ISO:</b> <span style="font-family:var(--fuente-mono);" modulo-elemento="ahora-iso"></span></div>
+	</div>
+
+	<div class="panel flex-v">
+		<h2 class="ui-subtitulo">Timestamp → Fecha</h2>
+		<div class="flex-h flex-h-cent-v">
+			<input type="text" class="control" style="flex:1;min-width:12em;font-family:var(--fuente-mono);" modulo-elemento="epoch" placeholder="Ej: 1700000000" />
+			<select class="control" modulo-elemento="unidad">
+				<option value="auto" selected>Auto-detectar</option>
+				<option value="s">Segundos</option>
+				<option value="ms">Milisegundos</option>
+			</select>
+			<button type="button" class="btn" modulo-elemento="btn-ahora">Usar ahora</button>
+		</div>
+		<div class="flex-v" style="gap:0.35em;" modulo-elemento="res-epoch"></div>
+	</div>
+
+	<div class="panel flex-v">
+		<h2 class="ui-subtitulo">Fecha → Timestamp</h2>
+		<input type="datetime-local" step="1" class="control" style="max-width:20em;" modulo-elemento="fecha" />
+		<div class="flex-v" style="gap:0.35em;" modulo-elemento="res-fecha"></div>
+	</div>
+</div>

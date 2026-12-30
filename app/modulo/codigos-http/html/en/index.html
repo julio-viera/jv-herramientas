@@ -1,0 +1,23 @@
+<div class="flex-v mr-1-cent w-max-60em">
+	<h1 class="ui-titulo">HTTP Status Codes</h1>
+	<div class="descripcion">
+		Quick searchable reference for HTTP response status codes (1xx to 5xx).
+	</div>
+</div>
+
+<div class="flex-v mr-1-cent w-max-60em">
+	<div class="panel flex-h flex-h-cent-v">
+		<input type="text" class="control" style="flex:1;min-width:14em;" modulo-elemento="buscar" placeholder="Search by code, name, or description..." />
+		<select class="control" modulo-elemento="categoria">
+			<option value="">All categories</option>
+			<option value="1">1xx Informational</option>
+			<option value="2">2xx Success</option>
+			<option value="3">3xx Redirection</option>
+			<option value="4">4xx Client Error</option>
+			<option value="5">5xx Server Error</option>
+		</select>
+		<span style="color:var(--fc-suave);" modulo-elemento="cuenta"></span>
+	</div>
+
+	<div class="panel" style="padding:0;overflow:hidden;" modulo-elemento="lista"></div>
+</div>

@@ -1,0 +1,40 @@
+<div class="flex-v mr-1-cent w-max-60em">
+	<h1 class="ui-titulo">Grabador y Reproductor de Sonido</h1>
+	<div class="descripcion">
+		Graba audio desde tu micrófono con visualización de onda en tiempo real, reproduce grabaciones o archivos locales, controla la velocidad y descárgalos.
+	</div>
+</div>
+
+<div class="flex-v mr-1-cent w-max-60em">
+	<div class="panel flex-v">
+		<div class="flex-h flex-h-cent-v">
+			<button type="button" class="btn" modulo-elemento="btn-grabar">● Grabar</button>
+			<button type="button" class="btn" modulo-elemento="btn-pausa" disabled>Pausar</button>
+			<button type="button" class="btn" modulo-elemento="btn-detener" disabled>■ Detener</button>
+			<span style="font-family:var(--fuente-mono);font-size:1.35em;font-weight:700;color:var(--acento);" modulo-elemento="tiempo">00:00</span>
+			<span style="color:var(--fc-suave);" modulo-elemento="estado">Listo para grabar o cargar un audio.</span>
+		</div>
+		<canvas modulo-elemento="onda" width="800" height="120" style="width:100%;height:120px;background:var(--bg-panel-2);border:1px solid var(--br-sutil);border-radius:var(--radio-sm);"></canvas>
+	</div>
+
+	<div class="panel flex-v">
+		<h2 class="ui-subtitulo">Reproductor</h2>
+		<audio controls class="w-100" modulo-elemento="reproductor"></audio>
+		<div class="flex-h flex-h-cent-v" style="justify-content:space-between;">
+			<div class="flex-h flex-h-cent-v">
+				<label><b>Cargar archivo de audio:</b></label>
+				<input type="file" accept="audio/*" class="control" modulo-elemento="archivo" />
+			</div>
+			<div class="flex-h flex-h-cent-v">
+				<label><b>Velocidad:</b> <span modulo-elemento="velocidad-val">1.00x</span></label>
+				<input type="range" min="0.5" max="2" step="0.25" value="1" class="control" modulo-elemento="velocidad" />
+				<a class="btn" modulo-elemento="btn-descargar-actual" style="display:none;">Descargar</a>
+			</div>
+		</div>
+	</div>
+
+	<div class="panel flex-v">
+		<h2 class="ui-subtitulo">Grabaciones de la sesión</h2>
+		<div class="flex-v" modulo-elemento="lista-clips"></div>
+	</div>
+</div>

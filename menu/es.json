@@ -24,6 +24,31 @@
 					"id": "json-visor",
 					"nombre": "Visor JSON",
 					"accion": "#json-visor"
+				},
+				{
+					"id": "comparador-texto",
+					"nombre": "Comparador de Texto (Diff)",
+					"accion": "#comparador-texto"
+				},
+				{
+					"id": "probador-regex",
+					"nombre": "Probador de Regex",
+					"accion": "#probador-regex"
+				},
+				{
+					"id": "limpiador-lineas",
+					"nombre": "Limpiador / Ordenador de Líneas",
+					"accion": "#limpiador-lineas"
+				},
+				{
+					"id": "estadisticas-texto",
+					"nombre": "Contador / Estadísticas de Texto",
+					"accion": "#estadisticas-texto"
+				},
+				{
+					"id": "transformador-case",
+					"nombre": "Transformador de Case",
+					"accion": "#transformador-case"
 				}
 			]
 		},
@@ -50,6 +75,31 @@
 					"id": "mime-types",
 					"nombre": "MIME Types",
 					"accion": "#mime-types"
+				},
+				{
+					"id": "url-codificador",
+					"nombre": "Codificador / Decodificador URL",
+					"accion": "#url-codificador"
+				},
+				{
+					"id": "entidades-html",
+					"nombre": "Entidades HTML",
+					"accion": "#entidades-html"
+				},
+				{
+					"id": "parseador-cron",
+					"nombre": "Parseador de Cron",
+					"accion": "#parseador-cron"
+				},
+				{
+					"id": "codigos-http",
+					"nombre": "Códigos HTTP",
+					"accion": "#codigos-http"
+				},
+				{
+					"id": "calculadora-cidr",
+					"nombre": "Calculadora IPv4 / CIDR",
+					"accion": "#calculadora-cidr"
 				}
 			]
 		},
@@ -66,6 +116,26 @@
 					"id": "base64decodificar",
 					"nombre": "Decodificar Base 64",
 					"accion": "#base64decodificar"
+				},
+				{
+					"id": "json-csv-yaml",
+					"nombre": "JSON ↔ CSV / TSV / YAML",
+					"accion": "#json-csv-yaml"
+				},
+				{
+					"id": "conversor-timestamp",
+					"nombre": "Conversor Timestamp",
+					"accion": "#conversor-timestamp"
+				},
+				{
+					"id": "conversor-bases",
+					"nombre": "Conversor de Bases",
+					"accion": "#conversor-bases"
+				},
+				{
+					"id": "conversor-colores",
+					"nombre": "Conversor de Colores",
+					"accion": "#conversor-colores"
 				}
 			]
 		},
@@ -82,6 +152,26 @@
 					"id": "camara",
 					"nombre": "Camara",
 					"accion": "#camara"
+				},
+				{
+					"id": "conversor-imagen",
+					"nombre": "Conversor de Imágenes",
+					"accion": "#conversor-imagen"
+				},
+				{
+					"id": "info-imagen",
+					"nombre": "Info / EXIF de Imagen",
+					"accion": "#info-imagen"
+				},
+				{
+					"id": "data-uri",
+					"nombre": "Data URI / SVG",
+					"accion": "#data-uri"
+				},
+				{
+					"id": "grabador-sonido",
+					"nombre": "Grabador / Reproductor de Sonido",
+					"accion": "#grabador-sonido"
 				}
 			]
 		},
@@ -93,6 +183,31 @@
 					"id": "claves-bcrypt",
 					"nombre": "Contraseñas Bcrypt",
 					"accion": "#claves-bcrypt"
+				},
+				{
+					"id": "codigos-otp",
+					"nombre": "Códigos OTP (2FA)",
+					"accion": "#codigos-otp"
+				},
+				{
+					"id": "generador-contrasenas",
+					"nombre": "Generador de Contraseñas",
+					"accion": "#generador-contrasenas"
+				},
+				{
+					"id": "generador-hashes",
+					"nombre": "Generador de Hashes (SHA)",
+					"accion": "#generador-hashes"
+				},
+				{
+					"id": "generador-uuid",
+					"nombre": "Generador UUID / ULID",
+					"accion": "#generador-uuid"
+				},
+				{
+					"id": "hmac",
+					"nombre": "Firmador / Verificador HMAC",
+					"accion": "#hmac"
 				}
 			]
 		}

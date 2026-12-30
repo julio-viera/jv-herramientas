@@ -1,103 +1,59 @@
-const log = false
-const version = 19
-const nombre_cache = `app-cache-v${version}`
+const version = 29
+const ambito = self.registration.scope
+const prefijo_cache = `jv-herramientas:${ambito}:v`
+const nombre_cache = prefijo_cache + version
+const inicio = new URL("index.html", ambito)
 
-self.addEventListener("install", event => {
-	if (log) console.log(`[Service Worker] Instalando. v${version}`)
+self.addEventListener("install", (evento) => {
+	evento.waitUntil((async () => {
+		const respuesta = await fetch(new URL("sw_cache_rutas.json", ambito), { cache: "no-store" })
+		if (!respuesta.ok) throw new Error("No se pudo obtener el listado de precarga")
+		const { rutas } = await respuesta.json()
+		if (!Array.isArray(rutas) || !rutas.includes("index.html")) throw new Error("Listado de precarga incompleto")
 
-	event.waitUntil(
-		(async () => {
-			try {
-				const cache = await caches.open(nombre_cache)
-				const precachear = await fetch('sw_cache_rutas.json', { cache: 'no-store' })
-					.then(res => res.json())
-					.then(json => json.rutas ?? [])
-					.catch(er => {
-						console.error(er)
-						return []
-					})
+		const cache = await caches.open(nombre_cache)
+		await cache.addAll(rutas.map((ruta) => new Request(new URL(ruta, ambito), { cache: "reload" })))
+	})())
+})
 
-				const rutasResueltas = new Set(
-					precachear.map(item => new URL(item, self.location.href).pathname)
-				)
-				const keys = await cache.keys()
-				await Promise.all(
-					keys.map((request) => {
-						const url = new URL(request.url)
-						if (!rutasResueltas.has(url.pathname)) {
-							return cache.delete(request)
-						}
-						return Promise.resolve()
-					})
-				)
-
-				try {
-					await cache.addAll(precachear)
-				} catch (err) {
-					console.error('[Service Worker] Error en la precarga cache.addAll')
-					for (const item of precachear) {
-						try {
-							await cache.add(item)
-						} catch (eItem) {
-							console.error('[Service Worker] Error en la precarga de cache:', item)
-						}
-					}
-				}
-			} catch (er) {
-				console.error(er)
+self.addEventListener("activate", (evento) => {
+	evento.waitUntil((async () => {
+		const claves = await caches.keys()
+		await Promise.all(claves.map(async (clave) => {
+			if (clave === nombre_cache) return
+			if (clave.startsWith(prefijo_cache) ||
+				(/^app-cache-v\d+$/.test(clave) && await caches.match(inicio, { cacheName: clave }))) {
+				await caches.delete(clave)
 			}
-		})()
-	)
+		}))
+		await self.clients.claim()
+	})())
 })
 
-self.addEventListener("activate", event => {
-	if (log) console.log(`[Service Worker] Activado. v${version}`)
+self.addEventListener("fetch", (evento) => {
+	const solicitud = evento.request
+	if (solicitud.method !== "GET" || !solicitud.url.startsWith(ambito)) return
 
-	event.waitUntil(
-		(async () => {
-			const keys = await caches.keys()
-			await Promise.all(
-				keys
-					.filter(key => key !== nombre_cache)
-					.map(key => caches.delete(key))
-			)
-			await self.clients.claim()
-		})()
-	)
+	const enRed = fetch(solicitud)
+	evento.waitUntil(enRed.then(async (respuesta) => {
+		if (!respuesta.ok || respuesta.status === 206) return
+		const copia = respuesta.clone()
+		const cache = await caches.open(nombre_cache)
+		await cache.put(solicitud, copia)
+	}).catch(() => {}))
+
+	evento.respondWith(enRed.catch(async (error) => {
+		const cache = await caches.open(nombre_cache)
+		const guardado = await cache.match(solicitud)
+		if (guardado) return guardado
+		if (solicitud.mode === "navigate") {
+			const portada = await cache.match(inicio)
+			if (portada) return portada
+		}
+		throw error
+	}))
 })
 
-self.addEventListener('fetch', event => {
-	if (event.request.method !== 'GET') return
-
-	const url = new URL(event.request.url)
-	if (url.origin !== self.location.origin) return
-
-	event.respondWith(
-		(async () => {
-			try {
-				const response = await fetch(event.request)
-				if (response && response.ok) {
-					const cache = await caches.open(nombre_cache)
-					cache.put(event.request, response.clone())
-				}
-				return response
-			} catch (err) {
-				const cached = await caches.match(event.request)
-				if (cached) return cached
-				if (event.request.mode === 'navigate') {
-					const fallback = await caches.match('index.html')
-					if (fallback) return fallback
-				}
-				throw err
-			}
-		})()
-	)
-})
-
-self.addEventListener('message', (e) => {
-	if (log) console.log(`[Service Worker] Mensaje:`, e)
-
-	if (e.data === 'SW_SKIP_WAITING') {
-		self.skipWaiting()
-	}
+self.addEventListener("message", (evento) => {
+	if (evento.data === "SW_SKIP_WAITING") evento.waitUntil(self.skipWaiting())
 })

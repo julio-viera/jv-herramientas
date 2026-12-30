@@ -9,7 +9,7 @@
 			"mediano": "img/logo-230.png",
 			"chico": "img/logo-60.png"
 		},
-		"version": "0.9.36",
+		"version": "1.0.0",
 		"autor": "Julio Viera",
 		"licencia": "Apache-2.0",
 		"contacto": "",
@@ -18,8 +18,12 @@
 			"en": "English"
 		},
 		"temas": {
-			"original": "Original",
-			"oscuro": "Oscuro"
+			"original": "Claro",
+			"oscuro": "Oscuro",
+			"nord": "Nord",
+			"dracula": "Dracula",
+			"monokai": "Monokai",
+			"sepia": "Sepia"
 		},
 		"interfaz": {
 			"arriba": "Arriba",

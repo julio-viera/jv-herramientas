@@ -16,59 +16,46 @@ export class AlmacenajeLocal {
 		this.props = props
 		this.log = props.log ?? false
 
-		this.hay_storage = typeof (Storage) !== 'undefined'
-
-		if (this.hay_storage) {
-			const stor_size = new Blob(Object.values(localStorage)).size
-
-			try {
-				if (stor_size > 4194304) {
-					console.warn('El local storage esta muy cargado.')
-				}
-			}
-			catch (er) {
-				console.error(er)
-			}
+		try {
+			this.storage = window.localStorage
+		} catch {
+			this.storage = null
 		}
 
-		if (this.log) console.info('Instancia creada AlmacenajeLocal. Existe Storage: ', this.hay_storage)
+		if (this.log) console.info('AlmacenajeLocal disponible:', Boolean(this.storage))
 
 		AlmacenajeLocal._instancia = this
 	}
 
 	guardar(clave, valor) {
-		if (!this.hay_storage) return false
-
-		if (this.log) console.log('AlmacenajeLocal Guarda: ', clave, valor)
-		localStorage.setItem(clave, JSON.stringify(valor))
-		return true
+		if (!this.storage) return false
+		try {
+			this.storage.setItem(clave, JSON.stringify(valor))
+			return true
+		} catch (error) {
+			if (this.log) console.error(error)
+			return false
+		}
 	}
 
 	obtener(clave, defecto = null) {
-		if (!this.hay_storage) return defecto
-
-		let valor = localStorage.getItem(clave)
-
-		if (this.log) console.log('AlmacenajeLocal Obtiene: ', clave, valor)
-
-		if (valor) {
-			try {
-				valor = JSON.parse(valor)
-				return valor
-			}
-			catch (er) {
-				console.error(er)
-			}
+		try {
+			const valor = this.storage?.getItem(clave)
+			return valor ? JSON.parse(valor) : defecto
+		} catch (error) {
+			if (this.log) console.error(error)
+			return defecto
 		}
-
-		return defecto
 	}
 
 	borrar(clave) {
-		if (!this.hay_storage) return false
-
-		if (this.log) console.log('AlmacenajeLocal Borra: ', clave)
-		localStorage.removeItem(clave)
-		return true;
+		if (!this.storage) return false
+		try {
+			this.storage.removeItem(clave)
+			return true
+		} catch (error) {
+			if (this.log) console.error(error)
+			return false
+		}
 	}
 }

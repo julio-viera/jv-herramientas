@@ -66,25 +66,34 @@ export class Modulo extends BaseUI {
 	descargar() { }
 
 	cargarIndexDefecto() {
-
-		if (this._cargado) return
+		if (this._cargado || this._cargaIndex) return
 
 		this.transicion = true
-		this.opciones.conector.get(this.ruta() + 'html/' + this.configuracion.ui.idioma + '/index.html')
-			.then(res => res.text())
-			.then((res) => {
-				this.contenido.innerHTML = res
+		const ruta = this.ruta() + 'html/' + this.configuracion.ui.idioma + '/index.html'
+		this._cargaIndex = Promise.resolve(this._htmlPendiente)
+			.then(async (html) => {
+				if (html === undefined) {
+					const respuesta = await this.opciones.conector.get(ruta)
+					if (!respuesta?.ok) throw new Error(this._('La página no está disponible.'))
+					html = await respuesta.text()
+				}
+				if (!this.isConnected) {
+					this._htmlPendiente = html
+					return
+				}
 
-				let ev = new Event('ModuloCargado')
+				this._htmlPendiente = undefined
+				this.contenido.innerHTML = html
+				this._cargado = true
+				const ev = new Event('ModuloCargado')
 				ev.modulo = this
 				this.dispatchEvent(ev)
-
-				this._cargado = true
 			})
 			.catch((er) => {
 				this.mensaje = er
 			})
 			.finally(() => {
+				this._cargaIndex = null
 				this.transicion = false
 			})
 

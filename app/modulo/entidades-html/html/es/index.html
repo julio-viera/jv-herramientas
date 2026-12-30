@@ -1,0 +1,38 @@
+<div class="flex-v mr-1-cent w-max-60em">
+	<h1 class="ui-titulo">Entidades HTML (Escape / Unescape)</h1>
+	<div class="descripcion">
+		Escapa y desescapa entidades HTML nombradas, numéricas decimales y hexadecimales.
+	</div>
+</div>
+
+<div class="flex-v mr-1-cent w-max-60em">
+	<div class="panel flex-h flex-h-cent-v">
+		<label><b>Acción:</b></label>
+		<select class="control" modulo-elemento="accion">
+			<option value="escapar" selected>Escapar (Texto → HTML)</option>
+			<option value="desescapar">Desescapar (HTML → Texto)</option>
+		</select>
+		<label><b>Formato al escapar:</b></label>
+		<select class="control" modulo-elemento="modo">
+			<option value="nombradas" selected>Nombradas (&amp;lt;, &amp;amp;, ...)</option>
+			<option value="decimal">Numéricas decimales (&amp;#60;)</option>
+			<option value="hex">Numéricas hex (&amp;#x3c;)</option>
+		</select>
+	</div>
+
+	<div class="panel">
+		<ui-area-texto style="height: 220px; width: 100%;" modulo-elemento="entrada"
+			btn_maximizar="true" btn_copiar="true" btn_pegar="true" btn_limpiar="true" btn_descargar="false"
+			usar_cambiar_tamanio_texto="true" usar_caja_busqueda="false"
+			area_titulo="Entrada" area_descripcion="" usar_mensajes="false" mostrar_estadisticas="true"
+		></ui-area-texto>
+	</div>
+
+	<div class="panel">
+		<ui-visor-doc style="height: 220px; width: 100%;" modulo-elemento="salida"
+			btn_maximizar="false" btn_copiar="true" btn_pegar="false" btn_limpiar="false" btn_descargar="true"
+			archivo_descargar="html.txt" usar_cambiar_tamanio_texto="true"
+			doc_titulo="Salida" doc_descripcion="" usar_mensajes="false" mostrar_estadisticas="false"
+		></ui-visor-doc>
+	</div>
+</div>

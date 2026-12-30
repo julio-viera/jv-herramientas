@@ -1,0 +1,63 @@
+<div class="flex-v mr-1-cent w-max-60em">
+	<h1 class="ui-titulo">Password &amp; Passphrase Generator</h1>
+	<div class="descripcion">
+		Generate cryptographically secure random passwords using <code>crypto.getRandomValues</code> and inspect their estimated entropy.
+	</div>
+</div>
+
+<div class="flex-v mr-1-cent w-max-60em">
+	<div class="panel flex-v">
+		<div class="flex-h flex-h-cent-v">
+			<label><b>Mode:</b></label>
+			<select class="control" modulo-elemento="modo">
+				<option value="clave" selected>Random password</option>
+				<option value="passphrase">Passphrase</option>
+			</select>
+			<label><b>Count:</b></label>
+			<input type="number" class="control" style="width:6em;" min="1" max="100" value="5" modulo-elemento="cantidad" />
+			<button type="button" class="btn" modulo-elemento="btn-generar">Generate</button>
+		</div>
+
+		<div class="flex-v" modulo-elemento="opciones-clave">
+			<div class="flex-h flex-h-cent-v">
+				<label><b>Length:</b> <span modulo-elemento="longitud-val">20</span></label>
+				<input type="range" class="control" style="flex:1;min-width:10em;" min="4" max="128" value="20" modulo-elemento="longitud" />
+			</div>
+			<div class="flex-h flex-h-cent-v" style="gap:1.25em;">
+				<label class="flex-h flex-h-cent-v" style="gap:0.4em;"><input type="checkbox" modulo-elemento="mayusculas" checked /> Uppercase (A-Z)</label>
+				<label class="flex-h flex-h-cent-v" style="gap:0.4em;"><input type="checkbox" modulo-elemento="minusculas" checked /> Lowercase (a-z)</label>
+				<label class="flex-h flex-h-cent-v" style="gap:0.4em;"><input type="checkbox" modulo-elemento="numeros" checked /> Numbers (0-9)</label>
+				<label class="flex-h flex-h-cent-v" style="gap:0.4em;"><input type="checkbox" modulo-elemento="simbolos" checked /> Symbols</label>
+				<label class="flex-h flex-h-cent-v" style="gap:0.4em;"><input type="checkbox" modulo-elemento="sin-ambiguos" /> Exclude ambiguous (0O1lI)</label>
+			</div>
+		</div>
+
+		<div class="flex-v" modulo-elemento="opciones-frase" style="display:none;">
+			<div class="flex-h flex-h-cent-v">
+				<label><b>Words:</b></label>
+				<input type="number" class="control" style="width:6em;" min="3" max="12" value="5" modulo-elemento="num-palabras" />
+				<label><b>Separator:</b></label>
+				<input type="text" class="control" style="width:5em;" value="-" modulo-elemento="separador" />
+				<label class="flex-h flex-h-cent-v" style="gap:0.4em;"><input type="checkbox" modulo-elemento="capitalizar" checked /> Capitalize</label>
+			</div>
+		</div>
+
+		<div class="info" style="margin:0;">Estimated entropy: <b modulo-elemento="entropia">-</b></div>
+	</div>
+
+	<div class="panel">
+		<ui-visor-doc style="height: 360px; width: 100%;" modulo-elemento="salida"
+			btn_maximizar="false"
+			btn_copiar="true"
+			btn_pegar="false"
+			btn_limpiar="true"
+			btn_descargar="true"
+			archivo_descargar="passwords.txt"
+			usar_cambiar_tamanio_texto="true"
+			doc_titulo="Output"
+			doc_descripcion=""
+			usar_mensajes="false"
+			mostrar_estadisticas="false"
+		></ui-visor-doc>
+	</div>
+</div>

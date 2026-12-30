@@ -1,0 +1,31 @@
+<div class="flex-v mr-1-cent">
+	<h1 class="ui-titulo">Text Diff Comparator</h1>
+	<div class="descripcion">Open or drop a file into each pane. Use the arrows between the panes to transfer changes.</div>
+	<div class="flex-h">
+		<fieldset class="panel flex-v" data-panel-archivo="A" style="flex:1 1 18rem;min-width:0;gap:.45rem;">
+			<legend>Text A</legend>
+			<div class="flex-h flex-h-cent-v">
+				<input type="file" hidden />
+				<button type="button" class="btn" data-abrir>Open file</button>
+				<button type="button" class="btn" data-guardar disabled>Save</button>
+				<button type="button" class="btn" data-guardar-como>Save as…</button>
+				<button type="button" class="btn" data-descargar>Download copy</button>
+				<span data-nombre style="overflow-wrap:anywhere;min-width:0;"></span>
+			</div>
+			<div data-estado role="status"></div>
+		</fieldset>
+		<fieldset class="panel flex-v" data-panel-archivo="B" style="flex:1 1 18rem;min-width:0;gap:.45rem;">
+			<legend>Text B</legend>
+			<div class="flex-h flex-h-cent-v">
+				<input type="file" hidden />
+				<button type="button" class="btn" data-abrir>Open file</button>
+				<button type="button" class="btn" data-guardar disabled>Save</button>
+				<button type="button" class="btn" data-guardar-como>Save as…</button>
+				<button type="button" class="btn" data-descargar>Download copy</button>
+				<span data-nombre style="overflow-wrap:anywhere;min-width:0;"></span>
+			</div>
+			<div data-estado role="status"></div>
+		</fieldset>
+	</div>
+	<ui-comparador-texto lang="en"></ui-comparador-texto>
+</div>

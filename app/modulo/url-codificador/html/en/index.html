@@ -1,0 +1,38 @@
+<div class="flex-v mr-1-cent w-max-60em">
+	<h1 class="ui-titulo">URL Encoder / Decoder</h1>
+	<div class="descripcion">
+		Encode or decode strings using <code>encodeURIComponent</code> / <code>encodeURI</code> with optional form <code>+</code> spaces.
+	</div>
+</div>
+
+<div class="flex-v mr-1-cent w-max-60em">
+	<div class="panel flex-h flex-h-cent-v">
+		<label><b>Action:</b></label>
+		<select class="control" modulo-elemento="accion">
+			<option value="codificar" selected>Encode</option>
+			<option value="decodificar">Decode</option>
+		</select>
+		<label><b>Function:</b></label>
+		<select class="control" modulo-elemento="modo">
+			<option value="component" selected>encodeURIComponent / decodeURIComponent</option>
+			<option value="uri">encodeURI / decodeURI</option>
+		</select>
+		<label class="flex-h flex-h-cent-v" style="gap:0.4em;"><input type="checkbox" modulo-elemento="espacio-mas" /> Space as <code>+</code></label>
+	</div>
+
+	<div class="panel">
+		<ui-area-texto style="height: 220px; width: 100%;" modulo-elemento="entrada"
+			btn_maximizar="true" btn_copiar="true" btn_pegar="true" btn_limpiar="true" btn_descargar="false"
+			usar_cambiar_tamanio_texto="true" usar_caja_busqueda="false"
+			area_titulo="Input" area_descripcion="" usar_mensajes="false" mostrar_estadisticas="true"
+		></ui-area-texto>
+	</div>
+
+	<div class="panel">
+		<ui-visor-doc style="height: 220px; width: 100%;" modulo-elemento="salida"
+			btn_maximizar="false" btn_copiar="true" btn_pegar="false" btn_limpiar="false" btn_descargar="true"
+			archivo_descargar="url.txt" usar_cambiar_tamanio_texto="true"
+			doc_titulo="Output" doc_descripcion="" usar_mensajes="false" mostrar_estadisticas="false"
+		></ui-visor-doc>
+	</div>
+</div>

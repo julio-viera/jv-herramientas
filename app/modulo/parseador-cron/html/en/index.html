@@ -1,0 +1,31 @@
+<div class="flex-v mr-1-cent w-max-60em">
+	<h1 class="ui-titulo">Cron Expression Parser</h1>
+	<div class="descripcion">
+		Parse 5-field cron expressions (minute, hour, day of month, month, day of week) and preview the next 10 run times.
+	</div>
+</div>
+
+<div class="flex-v mr-1-cent w-max-60em">
+	<div class="panel flex-v">
+		<div class="flex-h flex-h-cent-v">
+			<input type="text" class="control" style="flex:1;min-width:14em;font-family:var(--fuente-mono);font-size:1.15em;" modulo-elemento="expresion" value="*/15 * * * *" placeholder="* * * * *" />
+			<select class="control" modulo-elemento="preset">
+				<option value="">-- Common presets --</option>
+				<option value="* * * * *">Every minute</option>
+				<option value="*/15 * * * *">Every 15 minutes</option>
+				<option value="0 * * * *">Every hour</option>
+				<option value="0 9 * * *">Daily at 09:00</option>
+				<option value="0 9 * * 1-5">Weekdays at 09:00</option>
+				<option value="0 0 * * 0">Sundays at midnight</option>
+				<option value="0 0 1 * *">1st of month at 00:00</option>
+			</select>
+		</div>
+		<div style="font-size:0.85em;color:var(--fc-suave);font-family:var(--fuente-mono);">Format: minute (0-59) · hour (0-23) · dom (1-31) · month (1-12) · dow (0-7, 0 &amp; 7 = Sun)</div>
+		<div class="info" style="margin:0;" modulo-elemento="descripcion"></div>
+	</div>
+
+	<div class="panel flex-v">
+		<h2 class="ui-subtitulo">Next 10 executions</h2>
+		<div modulo-elemento="proximas"></div>
+	</div>
+</div>

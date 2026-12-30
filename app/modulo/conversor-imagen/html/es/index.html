@@ -1,0 +1,58 @@
+<div class="flex-v mr-1-cent w-max-60em">
+	<h1 class="ui-titulo">Conversor, Redimensionador y Recorte de Imágenes</h1>
+	<div class="descripcion">
+		Convierte imágenes entre PNG, JPEG y WebP, recorta con un cuadro interactivo arrastrable/redimensionable y ajusta calidad o tamaño usando <code>&lt;canvas&gt;</code> en local.
+	</div>
+</div>
+
+<div class="flex-v mr-1-cent w-max-60em">
+	<div class="panel flex-v">
+		<input type="file" accept="image/*" class="control" modulo-elemento="archivo" />
+		<div class="flex-h flex-h-cent-v">
+			<label><b>Formato salida:</b></label>
+			<select class="control" modulo-elemento="formato">
+				<option value="image/webp" selected>WebP</option>
+				<option value="image/jpeg">JPEG</option>
+				<option value="image/png">PNG</option>
+			</select>
+			<label><b>Calidad:</b> <span modulo-elemento="calidad-val">85%</span></label>
+			<input type="range" min="0.1" max="1" step="0.05" value="0.85" class="control" modulo-elemento="calidad" />
+		</div>
+		<div class="flex-h flex-h-cent-v">
+			<label class="flex-h flex-h-cent-v" style="gap:0.4em;"><input type="checkbox" modulo-elemento="usar-recorte" checked /> Activar recorte</label>
+			<button type="button" class="btn" modulo-elemento="btn-reset-recorte">Reiniciar recorte</button>
+			<span style="color:var(--fc-suave);font-family:var(--fuente-mono);" modulo-elemento="crop-info"></span>
+		</div>
+		<div class="flex-h flex-h-cent-v">
+			<label><b>Ancho:</b></label>
+			<input type="number" class="control" style="width:7em;" min="1" modulo-elemento="ancho" />
+			<label><b>Alto:</b></label>
+			<input type="number" class="control" style="width:7em;" min="1" modulo-elemento="alto" />
+			<label class="flex-h flex-h-cent-v" style="gap:0.4em;"><input type="checkbox" modulo-elemento="mantener" checked /> Mantener proporción</label>
+			<a class="btn" modulo-elemento="btn-descargar" style="display:none;">Descargar</a>
+		</div>
+		<div style="color:var(--fc-suave);font-family:var(--fuente-mono);" modulo-elemento="info"></div>
+	</div>
+
+	<div class="panel flex-v" style="align-items:center;">
+		<h2 class="ui-subtitulo w-100">Área de recorte (arrastra el cuadro o sus esquinas/bordes)</h2>
+		<div modulo-elemento="crop-wrap" style="display:none;position:relative;overflow:hidden;user-select:none;touch-action:none;max-width:100%;line-height:0;border-radius:var(--radio-sm);">
+			<img modulo-elemento="crop-img" alt="Original" draggable="false" style="display:block;max-width:100%;max-height:480px;pointer-events:none;border-radius:var(--radio-sm);" />
+			<div modulo-elemento="crop-box" data-handle="move" style="display:none;position:absolute;border:2px solid var(--acento);box-shadow:0 0 0 9999px rgba(0,0,0,0.45);cursor:move;box-sizing:border-box;">
+				<div data-handle="nw" style="position:absolute;left:-7px;top:-7px;width:14px;height:14px;background:var(--acento);border:2px solid #fff;border-radius:3px;cursor:nwse-resize;"></div>
+				<div data-handle="ne" style="position:absolute;right:-7px;top:-7px;width:14px;height:14px;background:var(--acento);border:2px solid #fff;border-radius:3px;cursor:nesw-resize;"></div>
+				<div data-handle="sw" style="position:absolute;left:-7px;bottom:-7px;width:14px;height:14px;background:var(--acento);border:2px solid #fff;border-radius:3px;cursor:nesw-resize;"></div>
+				<div data-handle="se" style="position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:var(--acento);border:2px solid #fff;border-radius:3px;cursor:nwse-resize;"></div>
+				<div data-handle="n" style="position:absolute;left:50%;transform:translateX(-50%);top:-6px;width:18px;height:10px;background:var(--acento);border:1px solid #fff;border-radius:3px;cursor:ns-resize;"></div>
+				<div data-handle="s" style="position:absolute;left:50%;transform:translateX(-50%);bottom:-6px;width:18px;height:10px;background:var(--acento);border:1px solid #fff;border-radius:3px;cursor:ns-resize;"></div>
+				<div data-handle="w" style="position:absolute;top:50%;transform:translateY(-50%);left:-6px;width:10px;height:18px;background:var(--acento);border:1px solid #fff;border-radius:3px;cursor:ew-resize;"></div>
+				<div data-handle="e" style="position:absolute;top:50%;transform:translateY(-50%);right:-6px;width:10px;height:18px;background:var(--acento);border:1px solid #fff;border-radius:3px;cursor:ew-resize;"></div>
+			</div>
+		</div>
+	</div>
+
+	<div class="panel flex-v" style="align-items:center;">
+		<h2 class="ui-subtitulo w-100">Vista previa del resultado</h2>
+		<img modulo-elemento="preview" alt="Vista previa" style="display:none;max-width:100%;max-height:480px;margin:0 auto;border-radius:var(--radio-sm);" />
+	</div>
+</div>

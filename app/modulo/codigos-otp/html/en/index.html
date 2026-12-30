@@ -1,0 +1,67 @@
+<div class="flex-v mr-1-cent w-max-60em">
+	<h1 class="ui-titulo">OTP Codes (TOTP / 2FA)</h1>
+	<div class="descripcion">
+		Generate TOTP (RFC 6238) temporary codes 100% locally using the Web Crypto API. No secret leaves your browser.
+	</div>
+</div>
+
+<div class="flex-v mr-1-cent w-max-60em">
+	<div class="panel flex-v">
+		<div class="flex-h flex-h-cent-v">
+			<input type="text" class="control" style="flex:1;min-width:16em;" modulo-elemento="otpauth-uri" placeholder="Optional: paste otpauth://totp/... URI" />
+			<button type="button" class="btn" modulo-elemento="btn-importar">Import URI</button>
+		</div>
+
+		<div class="grilla-c2">
+			<div class="flex-v" style="gap:0.35em;">
+				<label><b>Name / label</b></label>
+				<input type="text" class="control w-100" modulo-elemento="nombre" placeholder="e.g. GitHub personal" />
+			</div>
+			<div class="flex-v" style="gap:0.35em;">
+				<label><b>Base32 Secret</b></label>
+				<input type="text" class="control w-100" style="font-family:var(--fuente-mono);" modulo-elemento="secreto" value="JBSWY3DPEHPK3PXP" placeholder="e.g. JBSWY3DPEHPK3PXP" />
+			</div>
+		</div>
+
+		<div class="grilla-c3">
+			<div class="flex-v" style="gap:0.35em;">
+				<label><b>Algorithm</b></label>
+				<select class="control w-100" modulo-elemento="algoritmo">
+					<option value="SHA-1" selected>SHA-1</option>
+					<option value="SHA-256">SHA-256</option>
+					<option value="SHA-512">SHA-512</option>
+				</select>
+			</div>
+			<div class="flex-v" style="gap:0.35em;">
+				<label><b>Digits</b></label>
+				<select class="control w-100" modulo-elemento="digitos">
+					<option value="6" selected>6</option>
+					<option value="7">7</option>
+					<option value="8">8</option>
+				</select>
+			</div>
+			<div class="flex-v" style="gap:0.35em;">
+				<label><b>Period (seconds)</b></label>
+				<input type="number" class="control w-100" min="10" max="120" value="30" modulo-elemento="periodo" />
+			</div>
+		</div>
+	</div>
+
+	<div class="panel flex-v" style="align-items:center;text-align:center;">
+		<div style="font-family:var(--fuente-mono);font-size:3em;font-weight:700;letter-spacing:0.12em;color:var(--acento);" modulo-elemento="codigo">--- ---</div>
+		<div style="width:100%;max-width:24em;height:0.5em;background:var(--bg-control-2);border-radius:999px;overflow:hidden;">
+			<div modulo-elemento="barra" style="height:100%;width:100%;background:var(--acento);transition:width 0.3s linear;"></div>
+		</div>
+		<div style="color:var(--fc-suave);">Expires in: <b modulo-elemento="restante">30s</b></div>
+		<div class="flex-h">
+			<button type="button" class="btn" modulo-elemento="btn-copiar">Copy code</button>
+			<button type="button" class="btn" modulo-elemento="btn-guardar">Save account</button>
+		</div>
+	</div>
+
+	<div class="panel flex-v">
+		<h2 class="ui-subtitulo">Locally saved accounts</h2>
+		<div class="info" style="margin:0;">Secrets are stored only in this browser's <code>localStorage</code>.</div>
+		<div class="flex-v" modulo-elemento="lista-cuentas"></div>
+	</div>
+</div>

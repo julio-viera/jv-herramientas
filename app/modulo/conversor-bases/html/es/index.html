@@ -1,0 +1,28 @@
+<div class="flex-v mr-1-cent w-max-60em">
+	<h1 class="ui-titulo">Conversor de Bases Numéricas</h1>
+	<div class="descripcion">
+		Convierte números entre binario (base 2), octal (base 8), decimal (base 10) y hexadecimal (base 16). Soporta enteros grandes con <code>BigInt</code>.
+	</div>
+</div>
+
+<div class="flex-v mr-1-cent w-max-60em">
+	<div class="panel flex-v">
+		<div class="flex-v" style="gap:0.35em;">
+			<label><b>Binario (Base 2)</b></label>
+			<input type="text" class="control w-100" style="font-family:var(--fuente-mono);font-size:1.1em;" modulo-elemento="bin" placeholder="11111111" />
+		</div>
+		<div class="flex-v" style="gap:0.35em;">
+			<label><b>Octal (Base 8)</b></label>
+			<input type="text" class="control w-100" style="font-family:var(--fuente-mono);font-size:1.1em;" modulo-elemento="oct" placeholder="377" />
+		</div>
+		<div class="flex-v" style="gap:0.35em;">
+			<label><b>Decimal (Base 10)</b></label>
+			<input type="text" class="control w-100" style="font-family:var(--fuente-mono);font-size:1.1em;" modulo-elemento="dec" placeholder="255" />
+		</div>
+		<div class="flex-v" style="gap:0.35em;">
+			<label><b>Hexadecimal (Base 16)</b></label>
+			<input type="text" class="control w-100" style="font-family:var(--fuente-mono);font-size:1.1em;" modulo-elemento="hex" placeholder="FF" />
+		</div>
+		<div style="color:#dc2626;" modulo-elemento="error"></div>
+	</div>
+</div>

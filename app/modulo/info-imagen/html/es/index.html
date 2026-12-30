@@ -1,0 +1,26 @@
+<div class="flex-v mr-1-cent w-max-60em">
+	<h1 class="ui-titulo">Info de Imagen y Metadatos EXIF</h1>
+	<div class="descripcion">
+		Inspecciona dimensiones, relación de aspecto, tipo MIME, peso y metadatos EXIF básicos (JPEG) sin subir la imagen a ningún servidor.
+	</div>
+</div>
+
+<div class="flex-v mr-1-cent w-max-60em">
+	<div class="panel">
+		<input type="file" accept="image/*" class="control" modulo-elemento="archivo" />
+	</div>
+
+	<div class="panel" style="text-align:center;">
+		<img modulo-elemento="preview" alt="Vista previa" style="display:none;max-width:100%;max-height:360px;margin:0 auto;border-radius:var(--radio-sm);" />
+	</div>
+
+	<div class="panel flex-v">
+		<h2 class="ui-subtitulo">Información general</h2>
+		<div modulo-elemento="info"></div>
+	</div>
+
+	<div class="panel flex-v">
+		<h2 class="ui-subtitulo">Metadatos EXIF (JPEG)</h2>
+		<div modulo-elemento="exif"></div>
+	</div>
+</div>

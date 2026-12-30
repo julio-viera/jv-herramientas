@@ -1,0 +1,23 @@
+<div class="flex-v mr-1-cent w-max-60em">
+	<h1 class="ui-titulo">Códigos de Estado HTTP</h1>
+	<div class="descripcion">
+		Referencia rápida y buscable de los códigos de respuesta HTTP (1xx a 5xx).
+	</div>
+</div>
+
+<div class="flex-v mr-1-cent w-max-60em">
+	<div class="panel flex-h flex-h-cent-v">
+		<input type="text" class="control" style="flex:1;min-width:14em;" modulo-elemento="buscar" placeholder="Buscar por código, nombre o descripción..." />
+		<select class="control" modulo-elemento="categoria">
+			<option value="">Todas las categorías</option>
+			<option value="1">1xx Informativos</option>
+			<option value="2">2xx Éxito</option>
+			<option value="3">3xx Redirección</option>
+			<option value="4">4xx Error de cliente</option>
+			<option value="5">5xx Error de servidor</option>
+		</select>
+		<span style="color:var(--fc-suave);" modulo-elemento="cuenta"></span>
+	</div>
+
+	<div class="panel" style="padding:0;overflow:hidden;" modulo-elemento="lista"></div>
+</div>

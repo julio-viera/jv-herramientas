@@ -1,0 +1,53 @@
+<div class="flex-v mr-1-cent w-max-60em">
+	<h1 class="ui-titulo">Generador de Data URI / SVG a Base64</h1>
+	<div class="descripcion">
+		Convierte cualquier archivo o código SVG en Data URI (Base64 o UTF-8 URL-encoded) listo para usar en CSS o HTML.
+	</div>
+</div>
+
+<div class="flex-v mr-1-cent w-max-60em">
+	<div class="panel flex-v">
+		<div class="flex-h flex-h-cent-v">
+			<label><b>Cargar archivo:</b></label>
+			<input type="file" class="control" modulo-elemento="archivo" />
+			<label><b>Modo SVG:</b></label>
+			<select class="control" modulo-elemento="modo-svg">
+				<option value="utf8" selected>UTF-8 URL-encoded (más liviano)</option>
+				<option value="base64">Base64</option>
+			</select>
+			<span style="color:var(--fc-suave);" modulo-elemento="tamanio"></span>
+		</div>
+
+		<ui-area-texto style="height: 200px; width: 100%;" modulo-elemento="svg"
+			btn_maximizar="true" btn_copiar="true" btn_pegar="true" btn_limpiar="true" btn_descargar="false"
+			usar_cambiar_tamanio_texto="true" usar_caja_busqueda="false"
+			area_titulo="O pegar código SVG" area_descripcion="" usar_mensajes="false" mostrar_estadisticas="true"
+		></ui-area-texto>
+	</div>
+
+	<div class="panel" style="text-align:center;">
+		<img modulo-elemento="preview" alt="Vista previa" style="display:none;max-width:100%;max-height:220px;margin:0 auto;" />
+	</div>
+
+	<div class="panel">
+		<ui-visor-doc style="height: 150px; width: 100%;" modulo-elemento="data-uri"
+			btn_maximizar="false" btn_copiar="true" btn_pegar="false" btn_limpiar="false" btn_descargar="true"
+			archivo_descargar="data-uri.txt" usar_cambiar_tamanio_texto="false"
+			doc_titulo="Data URI" doc_descripcion="" usar_mensajes="false" mostrar_estadisticas="false"
+		></ui-visor-doc>
+	</div>
+
+	<div class="panel">
+		<ui-visor-doc style="height: 120px; width: 100%;" modulo-elemento="css"
+			btn_maximizar="false" btn_copiar="true" btn_pegar="false" btn_limpiar="false" btn_descargar="false"
+			usar_cambiar_tamanio_texto="false" doc_titulo="CSS background-image" doc_descripcion="" usar_mensajes="false" mostrar_estadisticas="false"
+		></ui-visor-doc>
+	</div>
+
+	<div class="panel">
+		<ui-visor-doc style="height: 120px; width: 100%;" modulo-elemento="img-tag"
+			btn_maximizar="false" btn_copiar="true" btn_pegar="false" btn_limpiar="false" btn_descargar="false"
+			usar_cambiar_tamanio_texto="false" doc_titulo="Etiqueta HTML &lt;img&gt;" doc_descripcion="" usar_mensajes="false" mostrar_estadisticas="false"
+		></ui-visor-doc>
+	</div>
+</div>

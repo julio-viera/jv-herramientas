@@ -1,0 +1,31 @@
+<div class="flex-v mr-1-cent w-max-60em">
+	<h1 class="ui-titulo">Generador / Parseador de Cron</h1>
+	<div class="descripcion">
+		Traduce expresiones cron de 5 campos (minuto, hora, día del mes, mes, día de la semana) y muestra las próximas 10 ejecuciones.
+	</div>
+</div>
+
+<div class="flex-v mr-1-cent w-max-60em">
+	<div class="panel flex-v">
+		<div class="flex-h flex-h-cent-v">
+			<input type="text" class="control" style="flex:1;min-width:14em;font-family:var(--fuente-mono);font-size:1.15em;" modulo-elemento="expresion" value="*/15 * * * *" placeholder="* * * * *" />
+			<select class="control" modulo-elemento="preset">
+				<option value="">-- Ejemplos comunes --</option>
+				<option value="* * * * *">Cada minuto</option>
+				<option value="*/15 * * * *">Cada 15 minutos</option>
+				<option value="0 * * * *">Cada hora en punto</option>
+				<option value="0 9 * * *">Todos los días 09:00</option>
+				<option value="0 9 * * 1-5">Lunes a viernes 09:00</option>
+				<option value="0 0 * * 0">Domingos a medianoche</option>
+				<option value="0 0 1 * *">Día 1 de cada mes 00:00</option>
+			</select>
+		</div>
+		<div style="font-size:0.85em;color:var(--fc-suave);font-family:var(--fuente-mono);">Formato: minuto (0-59) · hora (0-23) · día (1-31) · mes (1-12) · día semana (0-7, 0 y 7 = dom)</div>
+		<div class="info" style="margin:0;" modulo-elemento="descripcion"></div>
+	</div>
+
+	<div class="panel flex-v">
+		<h2 class="ui-subtitulo">Próximas 10 ejecuciones</h2>
+		<div modulo-elemento="proximas"></div>
+	</div>
+</div>

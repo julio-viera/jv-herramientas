@@ -13,7 +13,7 @@ import "./componente/areatexto/js/AreaTexto.js"
 import "./componente/visor_doc/js/VisorDoc.js"
 import "./componente/cargador_de_archivos/js/CargadorDeArchivos.js"
 
-window.addEventListener("load", () => {
+document.addEventListener("DOMContentLoaded", () => {
 	window.App = new App()
 })
 
@@ -23,20 +23,16 @@ export class App {
 	constructor() {
 		if (App._instancia) return App._instancia
 
-		this.modulos_map = {}
+		this.modulos_map = Object.create(null)
 		this.modulo_actual = null
 		this.configuracion = {}
 		this.almacenaje = new AlmacenajeLocal()
 
 		this.cargar = this.cargar.bind(this)
-		this.comprobarCarga = this.comprobarCarga.bind(this)
 		this.navegarHash = this.navegarHash.bind(this)
 		this.comprobarCierre = this.comprobarCierre.bind(this)
 		this.cargarModulo = this.cargarModulo.bind(this)
 		this.presentarModulo = this.presentarModulo.bind(this)
-		this.cargarIconos = this.cargarIconos.bind(this)
-		this.cargarIdioma = this.cargarIdioma.bind(this)
-		this.cargarMenu = this.cargarMenu.bind(this)
 		this.infoApp = this.infoApp.bind(this)
 
 		this.main = document.getElementsByTagName("main")[0]
@@ -83,13 +79,7 @@ export class App {
 		window.addEventListener("hashchange", this.navegarHash)
 		window.addEventListener("beforeunload", this.comprobarCierre)
 
-		this.estado_carga = {
-			configuracion: false,
-			idioma: false,
-			icono: false,
-			menu: false,
-		}
-		//setTimeout(this.cargar, 10)
+		this.lista = false
 
 		App._instancia = this
 
@@ -104,10 +94,7 @@ export class App {
 		this.app_configuracion.cargar()
 	}
 
-	cargar() {
-
-		this.estado_carga.configuracion = true
-
+	async cargar() {
 		this.configuracion = this.app_configuracion.configuracion
 
 		for(const app_nombre of this.main.querySelectorAll('[app_nombre]')){
@@ -144,20 +131,44 @@ export class App {
 			app_logo.src = this.configuracion.app.logos.grande
 		}
 
-		this.cargarIconos()
-	}
-	comprobarCarga() {
-		for (const estado in this.estado_carga) {
-			if (!this.estado_carga[estado]) return
+		this.pantalla_carga.mensaje = this._("Cargando menu") + "..."
+		this.pantalla_carga.porcentaje_carga = 40
+
+		const { ruta, ui: { idioma } } = this.configuracion
+		const cargarJson = async (url) => {
+			const respuesta = await this.getFetch(url)
+			if (!respuesta?.ok) throw new Error(url)
+			return respuesta.json()
 		}
 
+		try {
+			const [iconos, traduccion, menu] = await Promise.all([
+				cargarJson(ruta.icono),
+				import('../' + ruta.localizacion + '/textos/' + idioma + '.js'),
+				cargarJson(ruta.menu + '/' + idioma + '.json'),
+			])
+			if (!iconos.ui || !traduccion.ui_idioma || !this.menu.cargarJson(menu, iconos.menu)) {
+				throw new Error("Recursos de interfaz incompletos")
+			}
+			window.ui_iconos = iconos
+			window.ui_idioma = traduccion.ui_idioma
+		} catch (error) {
+			console.error(error)
+			const mensaje = this._("No se puede cargar:") + " " + this._("Interfaz") + "."
+			this.mensaje = mensaje
+			this.pantalla_carga.mensaje = mensaje
+			return
+		}
+
+		this.lista = true
 		this.navegarHash()
 		this.pantalla_carga.mensaje = this._("Carga completada.")
 		this.pantalla_carga.porcentaje_carga = 100
 		this.pantalla_carga.ocultar()
 	}
 
-	navegarHash(e) {
+	navegarHash() {
+		if (!this.lista) return
 		let hash = window.location.hash.replace("#", "")
 
 		if (!hash) hash = "inicio"
@@ -213,16 +224,18 @@ export class App {
 
 		import('../' + this.configuracion.ruta.modulo + "/" + modulo_id + "/js/" + modulo_id + ".js")
 			.then((res) => {
-				this.modulos_map[modulo_id] = new res.default()
-				this.presentarModulo(modulo_id)
+				if (this.modulo_id !== modulo_id) return
+				this.modulos_map[modulo_id] ??= new res.default()
+				if (this.modulo_actual !== this.modulos_map[modulo_id]) this.presentarModulo(modulo_id)
 			})
 			.catch((er) => {
+				if (this.modulo_id !== modulo_id) return
 				console.error(er)
 				this.descargarModuloActual()
 				this.contenido_modulo_no_existe.mostrar()
 			})
 			.finally(() => {
-				Util.ocultar(this.contenido_transicion)
+				if (this.modulo_id === modulo_id) Util.ocultar(this.contenido_transicion)
 			})
 	}
 
@@ -252,74 +265,6 @@ export class App {
 			this.mensaje = this._("No existe el recurso.")
 			this.contenido_modulo_no_existe.mostrar()
 		}
-	}
-
-	cargarIconos() {
-
-		this.pantalla_carga.mensaje = this._("Cargando Iconos") + "..."
-		this.pantalla_carga.porcentaje_carga = 40
-
-		fetch(this.configuracion.ruta.icono)
-			.then(res => res.json())
-			.then((res) => {
-				if (res.ui) {
-					window.ui_iconos = res
-					this.icono = res
-					this.estado_carga.icono = true
-
-					this.cargarIdioma(this.configuracion.ui.idioma)
-				} else {
-					this.mensaje = this._('No se puede cargar:') + " Iconos."
-				}
-			})
-			.catch((er) => {
-				console.error(er)
-				this.mensaje = this._('No se puede cargar:') + " Iconos."
-			})
-	}
-
-	cargarIdioma(idioma) {
-
-		this.pantalla_carga.mensaje = this._("Cargando idioma") + "..."
-		this.pantalla_carga.porcentaje_carga = 50
-
-		import('../' + this.configuracion.ruta.localizacion + "/textos/" + idioma + ".js")
-			.then((res) => {
-				if (res.ui_idioma) {
-					window.ui_idioma = res.ui_idioma
-					this.estado_carga.idioma = true
-
-					this.cargarMenu(idioma)
-				} else {
-					this.mensaje = this._('No se puede cargar:') + " Idioma."
-				}
-			})
-			.catch((er) => {
-				console.error(er)
-				this.mensaje = this._('No se puede cargar:') + " Idioma."
-			})
-	}
-
-	cargarMenu(idioma) {
-
-		this.pantalla_carga.mensaje = this._("Cargando menu") + "..."
-		this.pantalla_carga.porcentaje_carga = 70
-
-		this.getFetch(this.configuracion.ruta.menu + "/" + idioma + ".json")
-			.then(res => res.json())
-			.then((json) => {
-
-				if(this.menu.cargarJson(json, this.icono.menu)) {
-					this.estado_carga.menu = true
-					this.comprobarCarga()
-				}
-				else this.mensaje = this._('No se puede cargar:') + " Menu."
-
-			})
-			.catch((er) => {
-				console.error(er)
-				this.mensaje = this._('No se puede cargar:') + " Menu."
-			})
 	}
 
 	infoApp(){

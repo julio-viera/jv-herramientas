@@ -1,0 +1,42 @@
+<div class="flex-v mr-1-cent w-max-60em">
+	<h1 class="ui-titulo">Hash Generator (SHA)</h1>
+	<div class="descripcion">
+		Compute SHA-1, SHA-256, SHA-384, and SHA-512 hashes for text or local files using the Web Crypto API.
+	</div>
+</div>
+
+<div class="flex-v mr-1-cent w-max-60em">
+	<div class="panel flex-v">
+		<ui-area-texto style="height: 240px; width: 100%;" modulo-elemento="entrada"
+			btn_maximizar="true"
+			btn_copiar="true"
+			btn_pegar="true"
+			btn_limpiar="true"
+			btn_descargar="false"
+			usar_cambiar_tamanio_texto="true"
+			usar_caja_busqueda="false"
+			area_titulo="Input text"
+			area_descripcion=""
+			usar_mensajes="false"
+			mostrar_estadisticas="true"
+		></ui-area-texto>
+
+		<div class="flex-h flex-h-cent-v">
+			<label><b>Or choose a file:</b></label>
+			<input type="file" modulo-elemento="archivo" class="control" />
+			<span style="color:var(--fc-suave);" modulo-elemento="archivo-info"></span>
+		</div>
+
+		<div class="flex-h flex-h-cent-v">
+			<label class="flex-h flex-h-cent-v" style="gap:0.4em;"><input type="checkbox" modulo-elemento="mayusculas" /> Uppercase</label>
+		</div>
+	</div>
+
+	<div class="panel flex-v" modulo-elemento="resultados"></div>
+
+	<div class="panel flex-v">
+		<label><b>Verify / compare hash:</b></label>
+		<input type="text" class="control w-100" style="font-family:var(--fuente-mono);" modulo-elemento="comparar" placeholder="Paste a hash to check if it matches..." />
+		<div modulo-elemento="comparar-resultado"></div>
+	</div>
+</div>

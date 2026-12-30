@@ -25,6 +25,31 @@
 					"id": "json-visor",
 					"nombre": "JSON Viewer",
 					"accion": "#json-visor"
+				},
+				{
+					"id": "comparador-texto",
+					"nombre": "Text Diff",
+					"accion": "#comparador-texto"
+				},
+				{
+					"id": "probador-regex",
+					"nombre": "Regex Tester",
+					"accion": "#probador-regex"
+				},
+				{
+					"id": "limpiador-lineas",
+					"nombre": "Line Cleaner / Sorter",
+					"accion": "#limpiador-lineas"
+				},
+				{
+					"id": "estadisticas-texto",
+					"nombre": "Text Counter / Stats",
+					"accion": "#estadisticas-texto"
+				},
+				{
+					"id": "transformador-case",
+					"nombre": "Case Converter",
+					"accion": "#transformador-case"
 				}
 			]
 		},
@@ -51,6 +76,31 @@
 					"id": "mime-types",
 					"nombre": "MIME Types",
 					"accion": "#mime-types"
+				},
+				{
+					"id": "url-codificador",
+					"nombre": "URL Encode / Decode",
+					"accion": "#url-codificador"
+				},
+				{
+					"id": "entidades-html",
+					"nombre": "HTML Entities",
+					"accion": "#entidades-html"
+				},
+				{
+					"id": "parseador-cron",
+					"nombre": "Cron Parser",
+					"accion": "#parseador-cron"
+				},
+				{
+					"id": "codigos-http",
+					"nombre": "HTTP Status Codes",
+					"accion": "#codigos-http"
+				},
+				{
+					"id": "calculadora-cidr",
+					"nombre": "IPv4 / CIDR Calculator",
+					"accion": "#calculadora-cidr"
 				}
 			]
 		},
@@ -67,6 +117,26 @@
 					"id": "base64decodificar",
 					"nombre": "Base 64 Decode",
 					"accion": "#base64decodificar"
+				},
+				{
+					"id": "json-csv-yaml",
+					"nombre": "JSON ↔ CSV / TSV / YAML",
+					"accion": "#json-csv-yaml"
+				},
+				{
+					"id": "conversor-timestamp",
+					"nombre": "Timestamp Converter",
+					"accion": "#conversor-timestamp"
+				},
+				{
+					"id": "conversor-bases",
+					"nombre": "Number Base Converter",
+					"accion": "#conversor-bases"
+				},
+				{
+					"id": "conversor-colores",
+					"nombre": "Color Converter",
+					"accion": "#conversor-colores"
 				}
 			]
 		},
@@ -83,6 +153,26 @@
 					"id": "camara",
 					"nombre": "Camera",
 					"accion": "#camara"
+				},
+				{
+					"id": "conversor-imagen",
+					"nombre": "Image Converter",
+					"accion": "#conversor-imagen"
+				},
+				{
+					"id": "info-imagen",
+					"nombre": "Image Info / EXIF",
+					"accion": "#info-imagen"
+				},
+				{
+					"id": "data-uri",
+					"nombre": "Data URI / SVG",
+					"accion": "#data-uri"
+				},
+				{
+					"id": "grabador-sonido",
+					"nombre": "Audio Recorder / Player",
+					"accion": "#grabador-sonido"
 				}
 			]
 		},
@@ -94,6 +184,31 @@
 					"id": "claves-bcrypt",
 					"nombre": "Bcrypt Passwords",
 					"accion": "#claves-bcrypt"
+				},
+				{
+					"id": "codigos-otp",
+					"nombre": "OTP Codes (2FA)",
+					"accion": "#codigos-otp"
+				},
+				{
+					"id": "generador-contrasenas",
+					"nombre": "Password Generator",
+					"accion": "#generador-contrasenas"
+				},
+				{
+					"id": "generador-hashes",
+					"nombre": "Hash Generator (SHA)",
+					"accion": "#generador-hashes"
+				},
+				{
+					"id": "generador-uuid",
+					"nombre": "UUID / ULID Generator",
+					"accion": "#generador-uuid"
+				},
+				{
+					"id": "hmac",
+					"nombre": "HMAC Signer / Verifier",
+					"accion": "#hmac"
 				}
 			]
 		}

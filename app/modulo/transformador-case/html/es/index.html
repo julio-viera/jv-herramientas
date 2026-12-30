@@ -1,0 +1,41 @@
+<div class="flex-v mr-1-cent w-max-60em">
+	<h1 class="ui-titulo">Transformador de Formato (Case)</h1>
+	<div class="descripcion">
+		Convierte texto entre <code>camelCase</code>, <code>PascalCase</code>, <code>snake_case</code>, <code>SCREAMING_SNAKE_CASE</code>, <code>kebab-case</code>, <code>Title Case</code>, mayúsculas, minúsculas y más.
+	</div>
+</div>
+
+<div class="flex-v mr-1-cent w-max-60em">
+	<div class="panel">
+		<ui-area-texto style="height: 220px; width: 100%;" modulo-elemento="entrada"
+			btn_maximizar="true" btn_copiar="true" btn_pegar="true" btn_limpiar="true" btn_descargar="false"
+			usar_cambiar_tamanio_texto="true" usar_caja_busqueda="false"
+			area_titulo="Texto de entrada" area_descripcion="" usar_mensajes="false" mostrar_estadisticas="true"
+		></ui-area-texto>
+	</div>
+
+	<div class="panel flex-v">
+		<div class="flex-h">
+			<button type="button" class="btn" data-modo="camel">camelCase</button>
+			<button type="button" class="btn" data-modo="pascal">PascalCase</button>
+			<button type="button" class="btn" data-modo="snake">snake_case</button>
+			<button type="button" class="btn" data-modo="screaming">SCREAMING_SNAKE</button>
+			<button type="button" class="btn" data-modo="kebab">kebab-case</button>
+			<button type="button" class="btn" data-modo="dot">dot.case</button>
+			<button type="button" class="btn" data-modo="title">Title Case</button>
+			<button type="button" class="btn" data-modo="sentence">Sentence case</button>
+			<button type="button" class="btn" data-modo="upper">MAYÚSCULAS</button>
+			<button type="button" class="btn" data-modo="lower">minúsculas</button>
+			<button type="button" class="btn" data-modo="invert">iNvErTiR</button>
+		</div>
+		<label class="flex-h flex-h-cent-v" style="gap:0.4em;"><input type="checkbox" modulo-elemento="por-linea" checked /> Convertir cada línea independientemente</label>
+	</div>
+
+	<div class="panel">
+		<ui-visor-doc style="height: 240px; width: 100%;" modulo-elemento="salida"
+			btn_maximizar="false" btn_copiar="true" btn_pegar="false" btn_limpiar="false" btn_descargar="true"
+			archivo_descargar="texto.txt" usar_cambiar_tamanio_texto="true"
+			doc_titulo="Resultado" doc_descripcion="" usar_mensajes="false" mostrar_estadisticas="false"
+		></ui-visor-doc>
+	</div>
+</div>

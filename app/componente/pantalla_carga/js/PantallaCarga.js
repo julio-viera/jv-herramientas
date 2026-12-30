@@ -19,7 +19,10 @@ export class PantallaCarga extends HTMLElement {
 
 		const url = this.props.html_url ?? 'app/componente/pantalla_carga/html/pantalla_carga.html'
 		fetch(url)
-			.then((res) => res.text())
+			.then((res) => {
+				if (!res.ok) throw new Error(url)
+				return res.text()
+			})
 			.then((res) => {
 				this.innerHTML = res
 
@@ -28,11 +31,12 @@ export class PantallaCarga extends HTMLElement {
 				this.nodo_msj = this.querySelector("[ui_pantalla_carga_msj]")
 				this.nodo_barra_carga = this.querySelector("[ui_pantalla_carga_barra]")
 
-				if(this.nodo_logo && this.props.logo_url) this.logo = this.props.logo_url
-				if(this.nodo_titulo && this.props.titulo) this.titulo = this.props.titulo
+				this.logo = this._logo || this.props.logo_url || ''
+				this.titulo = this._titulo || this.props.titulo || ''
 				if(this._msj) this.mensaje = this._msj
 				this.porcentaje_carga = this._porcentaje_carga
 			})
+			.catch((error) => console.error(error))
 			.finally(() => {
 				this._cargado = true
 			})

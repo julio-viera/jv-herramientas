@@ -1,0 +1,28 @@
+<div class="flex-v mr-1-cent w-max-60em">
+	<h1 class="ui-titulo">Color Converter &amp; WCAG Contrast</h1>
+	<div class="descripcion">
+		Convert between HEX, RGB, HSL, and OKLCH, and calculate WCAG AA/AAA contrast ratio against a background color.
+	</div>
+</div>
+
+<div class="flex-v mr-1-cent w-max-60em">
+	<div class="panel flex-h flex-h-cent-v" style="gap:1.5em;">
+		<div class="flex-h flex-h-cent-v">
+			<label><b>Color:</b></label>
+			<input type="color" modulo-elemento="picker" value="#2563eb" />
+			<input type="text" class="control" style="width:8em;font-family:var(--fuente-mono);" modulo-elemento="hex" value="#2563eb" />
+		</div>
+		<div class="flex-h flex-h-cent-v">
+			<label><b>Background (contrast):</b></label>
+			<input type="color" modulo-elemento="bg-picker" value="#ffffff" />
+		</div>
+	</div>
+
+	<div class="panel" modulo-elemento="muestra" style="text-align:center;padding:2em;font-size:1.4em;font-weight:700;border:1px solid var(--br-panel);">
+		Sample text · Texto de ejemplo 123
+	</div>
+
+	<div class="panel flex-v" modulo-elemento="contraste"></div>
+
+	<div class="panel flex-v" modulo-elemento="formatos"></div>
+</div>
